@@ -6,7 +6,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.2-blockdyor.9"
+version: "32.1.0-roots.2-blockdyor.10"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -46,17 +46,14 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Full-app line-by-line leak hardening (21 backend and frontend fixes, 0
-  SonarCloud issues/hotspots): fixes startup ZMQ subscriber socket leaks,
-  serializes heavy verbosity-2 getblock fetches with in-flight deduplication
-  and empty-block caching to prevent V8 heap spikes, fixes bitcoind spawn-error
-  deadlock and idempotent graceful shutdown (closing Fastify, ZMQ, heartbeat
-  timer, and GeoIP FDs); fixes Globe WebGLRenderer/EffectComposer/OrbitControls
-  document-listener and arc leaks on unmount, eliminates per-render Sphere
-  allocations and 60fps Vector3 churn, disposes AnimatedCube liquidMaterial,
-  stops the 2-second useSyncStatus re-render storm across Home/Layout/Insights,
-  removes 250 per-row ResizeObservers in PeersTable, and fixes uncancelled
-  timers in Scene, Settings, and ConnectionDetails.
+  Adds native UI controls for Bitcoin Core v32.1 peer settings under Settings >
+  Peers: ASMap Peer Diversity (asmap, using the embedded ASMap), Private
+  Transaction Broadcast (privatebroadcast, requires Tor or I2P), and Inbound
+  Transaction-Relay Share (inboundrelaypercent, 0-100%, default 50%). Also adds
+  a zero-bloat DATUM Block Notifications (blocknotify) toggle under Settings >
+  Interfaces right beneath IPC Mining Interface, using Node's built-in node:http
+  client to notify Umbrel's DATUM Gateway without installing curl and preserving
+  any custom blocknotify= rule when disabled.
 widgets:
   - id: "stats"
     type: "four-stats"
