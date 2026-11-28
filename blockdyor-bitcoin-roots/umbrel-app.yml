@@ -6,7 +6,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.2-blockdyor.11"
+version: "32.1.0-roots.2-blockdyor.12"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -46,15 +46,13 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Ports dashboard WebSocket and block-stream connection recovery from
-  umbrel-bitcoin v1.4.1 (automatic fresh-token reconnect, backoff, handshake
-  timeouts, and missed-block catch-up after backend restarts or browser sleep)
-  while preserving our zero-re-render callback transaction socket and
-  useSyncStage optimizations. Adds Core v32.1 settings from umbrel-bitcoin
-  v1.5.0: Max RPC Connections (rpcmaxconnections, default 128 vs Core's 16 so
-  multiple Umbrel apps never bottleneck on RPC), Block Validation Prefetch
-  Threads (prevoutfetchthreads, default 8), and Max Peer Connections default
-  raised to 200. Upgrades the runtime base image to Node.js 24.22.3 Trixie.
+  Adds Block Template Reserved Weight (blockreservedweight, 2,000-4,000,000 WU,
+  default 8,000 WU) under Settings > Relay & Mining Policy right beneath
+  Maximum Block Template Weight, with guidance for DATUM Gateway pooled mining
+  (66,000 WU with Maximum Block Template Weight set to 4,000,000 to reserve
+  room for pool payout coinbases). Also includes the v1.4.1/v1.5.0 WebSocket
+  connection recovery, Core v32.1 RPC/prefetch/peer controls, zero-bloat DATUM
+  blocknotify toggle, and Node.js 24.22.3 Trixie base image.
 widgets:
   - id: "stats"
     type: "four-stats"
