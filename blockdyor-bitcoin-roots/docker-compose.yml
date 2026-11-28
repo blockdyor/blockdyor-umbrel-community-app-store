@@ -6,7 +6,7 @@ services:
       APP_HOST: ${APP_BITCOIN_ROOTS_NODE_IP}
       APP_PORT: 3000
   app:
-    image: ghcr.io/blockdyor/umbrel-bitcoin-roots:v32.1-roots.2-blockdyor.11@sha256:12db1dfa4aa4beb6366d75dd4ade6c662ac9551cee7645ea43cdb396da3e55a1
+    image: ghcr.io/blockdyor/umbrel-bitcoin-roots:v32.1-roots.2-blockdyor.12@sha256:9c0402a69144d381ab7a4bf0c216767071fcc2091e6df38c35c4fd3d05a20a78
     user: '1000:1000'
     restart: on-failure
     stop_grace_period: 15m30s
