@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.4-blockdyor.1"
+version: "32.1.0-roots.4-blockdyor.2"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -51,18 +51,10 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Upgrades bundled Bitcoin Roots to v32.1-roots.4 (adding ~90% faster Linux
-  chainstate resync, /Satoshi:32.1.0-roots.4/ peer user agent, and the native
-  opt-in built-in Electrum server supporting protocols 1.4-1.7). Adds a single
-  Built-in Electrum Server toggle under Settings > Interfaces that automatically
-  manages txindex, txoscriptindex, and txospenderindex (disabled if pruning is
-  active) plus a zero-bloat Node TCP forwarder on port 50003 and persistent Tor
-  .onion:50001 service so it never collides with Electrs (50001) or Fulcrum
-  (50002). Turns Connect > Electrum into a Fulcrum-style connection panel with
-  a live index sync progress bar, Index DB size, Local/Tor toggle, scannable QR
-  code, Address, Port, and SSL status, and declares implements: [bitcoin,
-  electrs] so Mempool can connect directly once Built-in Electrum Server is
-  enabled.
+  Polishes the Connect > Electrum UI on Bitcoin Roots v32.1-roots.4: adds a
+  live rolling-window completion ETA alongside the indexing progress bar and
+  Index DB size, optically centers the wallet icon and label inside the Connect
+  button, and removes the unnecessary copy icon on the SSL status row.
 widgets:
   - id: "stats"
     type: "four-stats"
