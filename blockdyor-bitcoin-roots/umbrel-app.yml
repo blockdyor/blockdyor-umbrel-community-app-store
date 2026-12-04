@@ -2,32 +2,37 @@ manifestVersion: 1.1
 id: blockdyor-bitcoin-roots
 implements:
   - bitcoin
+  - electrs
 storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.2-blockdyor.12"
+version: "32.1.0-roots.4-blockdyor.1"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
-  Validate Bitcoin with Bitcoin Roots (v32.1-roots.2), a Bitcoin Core-based node
-  with selected policy and operator controls from Bitcoin Knots, paired with a
-  browser interface for node settings, synchronization, and peer connections.
-  Includes persistent Tor and I2P connectivity; onion connection addresses appear
-  in the Connect panel after Tor starts.
+  Validate Bitcoin with Bitcoin Roots (v32.1-roots.4), a Bitcoin Core-based node
+  with selected policy and operator controls from Bitcoin Knots, an opt-in
+  built-in Electrum server, and a browser interface for node settings,
+  synchronization, and peer connections. Includes persistent Tor and I2P
+  connectivity; onion connection addresses appear in the Connect panel after
+  Tor starts.
 
 
-  Declares Umbrel Bitcoin node compatibility (implements: bitcoin) so apps such
-  as Core Lightning, Bassin, LND, and Electrs can select Bitcoin Roots as their
-  Bitcoin node provider.
+  Declares Umbrel Bitcoin and Electrum provider compatibility (implements:
+  bitcoin, electrs) so apps such as Core Lightning, Bassin, LND, Mempool, and
+  DATUM can connect directly to Bitcoin Roots without running Electrs or
+  Fulcrum.
 
 
   Uses standard Bitcoin ports (P2P 8333, RPC 8332) for full DNS-seed clearnet
-  peer discovery, with a dedicated Web UI port (2111). If migrating from
+  peer discovery, a dedicated non-colliding Electrum LAN port (50003, plus
+  .onion:50001 over Tor), and a dedicated Web UI port (2111). If migrating from
   Bitcoin Core (8333/8332), stop Bitcoin Core before installing Bitcoin Roots,
   move your existing blocks/chainstate/indexes without re-syncing, switch
   dependent apps, and uninstall your previous node only after verifying
-  everything works. Bitcoin Knots uses 9333/9332 and does not collide.
+  everything works. Bitcoin Knots (9333/9332), Electrs (50001), and Fulcrum
+  (50002) do not collide.
 
   The home screenshot illustrates completed sync; its sync status and block heights were edited for the gallery.
 
@@ -46,13 +51,18 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Adds Block Template Reserved Weight (blockreservedweight, 2,000-4,000,000 WU,
-  default 8,000 WU) under Settings > Relay & Mining Policy right beneath
-  Maximum Block Template Weight, with guidance for DATUM Gateway pooled mining
-  (66,000 WU with Maximum Block Template Weight set to 4,000,000 to reserve
-  room for pool payout coinbases). Also includes the v1.4.1/v1.5.0 WebSocket
-  connection recovery, Core v32.1 RPC/prefetch/peer controls, zero-bloat DATUM
-  blocknotify toggle, and Node.js 24.22.3 Trixie base image.
+  Upgrades bundled Bitcoin Roots to v32.1-roots.4 (adding ~90% faster Linux
+  chainstate resync, /Satoshi:32.1.0-roots.4/ peer user agent, and the native
+  opt-in built-in Electrum server supporting protocols 1.4-1.7). Adds a single
+  Built-in Electrum Server toggle under Settings > Interfaces that automatically
+  manages txindex, txoscriptindex, and txospenderindex (disabled if pruning is
+  active) plus a zero-bloat Node TCP forwarder on port 50003 and persistent Tor
+  .onion:50001 service so it never collides with Electrs (50001) or Fulcrum
+  (50002). Turns Connect > Electrum into a Fulcrum-style connection panel with
+  a live index sync progress bar, Index DB size, Local/Tor toggle, scannable QR
+  code, Address, Port, and SSL status, and declares implements: [bitcoin,
+  electrs] so Mempool can connect directly once Built-in Electrum Server is
+  enabled.
 widgets:
   - id: "stats"
     type: "four-stats"

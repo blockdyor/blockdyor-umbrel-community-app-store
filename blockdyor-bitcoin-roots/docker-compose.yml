@@ -6,13 +6,14 @@ services:
       APP_HOST: ${APP_BITCOIN_ROOTS_NODE_IP}
       APP_PORT: 3000
   app:
-    image: ghcr.io/blockdyor/umbrel-bitcoin-roots:v32.1-roots.2-blockdyor.13@sha256:4be951ab211843c64cbfad5ad92b1009a6deece3fd2c9ded8079a1ff1acded15
+    image: ghcr.io/blockdyor/umbrel-bitcoin-roots:v32.1-roots.4-blockdyor.1@sha256:3b50011015c279861fbb52693d97ee4ff6a65933647c654b698a321eb7d9c57e
     user: '1000:1000'
     restart: on-failure
     stop_grace_period: 15m30s
     ports:
       - '${APP_BITCOIN_ROOTS_P2P_PORT}:${APP_BITCOIN_ROOTS_P2P_PORT}'
       - '${APP_BITCOIN_ROOTS_RPC_PORT}:${APP_BITCOIN_ROOTS_RPC_PORT}'
+      - '${APP_BITCOIN_ROOTS_ELECTRUM_PORT}:${APP_BITCOIN_ROOTS_ELECTRUM_PORT}'
     depends_on:
       tor:
         condition: service_healthy
@@ -41,6 +42,9 @@ services:
       DEVICE_DOMAIN_NAME: ${DEVICE_DOMAIN_NAME}
       P2P_HIDDEN_SERVICE_FILE: /data/tor/p2p/hostname
       RPC_HIDDEN_SERVICE_FILE: /data/tor/rpc/hostname
+      ELECTRUM_PORT: ${APP_BITCOIN_ROOTS_ELECTRUM_PORT}
+      ELECTRUM_TOR_PORT: 50001
+      ELECTRUM_HIDDEN_SERVICE_FILE: /data/tor/electrum/hostname
     networks:
       default:
         ipv4_address: ${APP_BITCOIN_ROOTS_NODE_IP}
@@ -53,6 +57,7 @@ services:
       TOR_CONTROL_PASSWORD: ${APP_BITCOIN_ROOTS_TOR_PASSWORD}
       BITCOIND_IP: ${APP_BITCOIN_ROOTS_NODE_IP}
       RPC_PORT: ${APP_BITCOIN_ROOTS_RPC_PORT}
+      ELECTRUM_PORT: ${APP_BITCOIN_ROOTS_ELECTRUM_PORT}
     volumes:
       - ${APP_DATA_DIR}/hooks/tor-entrypoint.sh:/scripts/tor-entrypoint.sh:ro
       - ${APP_DATA_DIR}/data:/data

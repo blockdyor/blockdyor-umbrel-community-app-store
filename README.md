@@ -57,7 +57,7 @@ https://github.com/blockdyor/blockdyor-umbrel-community-app-store
 | | App | Version | Category | Web UI | Highlights |
 | :-: | --- | --- | --- | :-: | --- |
 | <a href="#bassin"><img src="blockdyor-bassin/icon.svg" width="44" height="44" alt="Bassin"></a> | [**Bassin**](#bassin)<br><sub>`blockdyor-bassin`</sub> | `2.1.18` | Bitcoin | `5009` | 0%-fee solo Bitcoin mining pool (CKPool) with Stratum V1 (`3456`), opt-in Noise-encrypted Stratum V2 (`3457`), IPC mining, live Settings, and dashboard widgets. |
-| <a href="#bitcoin-roots"><img src="blockdyor-bitcoin-roots/icon.svg" width="44" height="44" alt="Bitcoin Roots"></a> | [**Bitcoin Roots**](#bitcoin-roots)<br><sub>`blockdyor-bitcoin-roots`</sub> | `32.1.0-roots.2-blockdyor.12` | Bitcoin | `2111` | Bitcoin Roots (`v32.1-roots.2`) full node with Relay &amp; Mining Policy UI, persistent Tor &amp; I2P, Plan-B dark UI, standard Bitcoin ports (`8333`/`8332`), and `implements: bitcoin` for CLN / Bassin / LND / Electrs. |
+| <a href="#bitcoin-roots"><img src="blockdyor-bitcoin-roots/icon.svg" width="44" height="44" alt="Bitcoin Roots"></a> | [**Bitcoin Roots**](#bitcoin-roots)<br><sub>`blockdyor-bitcoin-roots`</sub> | `32.1.0-roots.4-blockdyor.1` | Bitcoin | `2111` | Bitcoin Roots (`v32.1-roots.4`) full node with built-in Electrum server (`50003` / `.onion:50001`), Relay &amp; Mining Policy UI, persistent Tor &amp; I2P, standard Bitcoin ports (`8333`/`8332`), and `implements: bitcoin, electrs` for CLN / Bassin / LND / Mempool. |
 
 ---
 
@@ -117,8 +117,8 @@ https://github.com/blockdyor/blockdyor-umbrel-community-app-store
       <img src="blockdyor-bitcoin-roots/icon.svg" width="76" height="76" alt="Bitcoin Roots">
     </td>
     <td>
-      <strong>Personal Bitcoin Roots Node</strong> &middot; <code>blockdyor-bitcoin-roots</code> &middot; <code>v32.1.0-roots.2-blockdyor.12</code><br>
-      Full node powered by <a href="https://plan-b.foundation/bitcoin-roots">Bitcoin Roots</a> (<code>v32.1-roots.2</code>) with a Plan-B dark interface, dedicated <strong>Relay &amp; Mining Policy</strong> settings tab, persistent Tor &amp; I2P services, dashboard widgets, and native Umbrel Bitcoin provider support.<br>
+      <strong>Personal Bitcoin Roots Node</strong> &middot; <code>blockdyor-bitcoin-roots</code> &middot; <code>v32.1.0-roots.4-blockdyor.1</code><br>
+      Full node powered by <a href="https://plan-b.foundation/bitcoin-roots">Bitcoin Roots</a> (<code>v32.1-roots.4</code>) with an opt-in built-in Electrum server (with live index sync bar, DB size, and QR connect card), Plan-B dark interface, dedicated <strong>Relay &amp; Mining Policy</strong> settings tab, persistent Tor &amp; I2P services, dashboard widgets, and native Umbrel Bitcoin + Electrum provider support.<br>
       <sub>
         <a href="blockdyor-bitcoin-roots/umbrel-app.yml">Manifest</a> &middot;
         <a href="blockdyor-bitcoin-roots/docker-compose.yml">Compose</a> &middot;
@@ -176,7 +176,7 @@ Bitcoin Roots uses standard Bitcoin ports (`8333` P2P, `8332` RPC) for full DNS-
 | App | App ID | Web UI | Published Host Ports | Internal Static IPs |
 | --- | --- | :-: | --- | --- |
 | **Bassin** | `blockdyor-bassin` | `5009` | `3456` (Stratum V1), `3457` (Stratum V2), `3458` (SV2 JD) | Dynamic (`app_proxy`) |
-| **Bitcoin Roots** | `blockdyor-bitcoin-roots` | `2111` | `8333` (P2P), `8332` (RPC) | `10.21.120.8` (node), `.9` (Tor), `.10` (I2P) |
+| **Bitcoin Roots** | `blockdyor-bitcoin-roots` | `2111` | `8333` (P2P), `8332` (RPC), `50003` (Electrum) | `10.21.120.8` (node), `.9` (Tor), `.10` (I2P) |
 
 ---
 

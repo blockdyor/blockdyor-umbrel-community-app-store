@@ -40,7 +40,7 @@ class BitcoinRootsPackaging(unittest.TestCase):
                     manifest["id"].startswith(f"{store_id}-"),
                     f"app id {manifest['id']} must start with store prefix {store_id}-",
                 )
-                self.assertEqual(manifest["implements"], ["bitcoin"])
+                self.assertEqual(manifest["implements"], ["bitcoin", "electrs"])
                 self.assertEqual(manifest["port"], 2111)
                 self.assertEqual(manifest["storage"], {"dataRoot": "data"})
                 self.assertTrue(manifest["icon"].startswith("https://"))
@@ -80,6 +80,10 @@ class BitcoinRootsPackaging(unittest.TestCase):
             "APP_BITCOIN_RPC_PASS",
             "APP_BITCOIN_RPC_HIDDEN_SERVICE",
             "APP_BITCOIN_P2P_HIDDEN_SERVICE",
+            "APP_ELECTRS_IP",
+            "APP_ELECTRS_NODE_IP",
+            "APP_ELECTRS_NODE_PORT",
+            "APP_ELECTRS_RPC_HIDDEN_SERVICE",
         ]
 
         def source_exports(exports: Path, caller_app: str, data_root: Path):
@@ -108,10 +112,13 @@ done
                 (data_root / "app").mkdir(parents=True)
                 (data_root / "tor/rpc").mkdir(parents=True)
                 (data_root / "tor/p2p").mkdir(parents=True)
+                (data_root / "tor/electrum").mkdir(parents=True)
                 rpc_onion = "a" * 56 + ".onion"
                 p2p_onion = "b" * 56 + ".onion"
+                electrum_onion = "c" * 56 + ".onion"
                 (data_root / "tor/rpc/hostname").write_text(rpc_onion + "\n")
                 (data_root / "tor/p2p/hostname").write_text(p2p_onion + "\n")
+                (data_root / "tor/electrum/hostname").write_text(electrum_onion + "\n")
 
                 # 1. Sourced by Bitcoin Roots itself (default mainnet, ipc off)
                 self_env = source_exports(exports, package.name, data_root)
@@ -129,6 +136,10 @@ done
                 self.assertEqual(self_env["APP_BITCOIN_IPC_SOCKET_RELATIVE_PATH"], "node.sock")
                 self.assertEqual(self_env["APP_BITCOIN_RPC_HIDDEN_SERVICE"], rpc_onion)
                 self.assertEqual(self_env["APP_BITCOIN_P2P_HIDDEN_SERVICE"], p2p_onion)
+                self.assertEqual(self_env["APP_ELECTRS_IP"], "10.21.120.8")
+                self.assertEqual(self_env["APP_ELECTRS_NODE_IP"], "10.21.120.8")
+                self.assertEqual(self_env["APP_ELECTRS_NODE_PORT"], "50003")
+                self.assertEqual(self_env["APP_ELECTRS_RPC_HIDDEN_SERVICE"], electrum_onion)
                 self.assertRegex(self_env["APP_BITCOIN_RPC_PASS"], r"^[a-f0-9]{64}$")
                 self.assertRegex(self_env["APP_BITCOIN_ROOTS_TOR_PASSWORD"], r"^[a-f0-9]{64}$")
                 self.assertNotEqual(
@@ -195,6 +206,7 @@ done
                 self.assertIn("HashedControlPassword 16:ABCDEF1234567890", torrc)
                 self.assertIn("HiddenServicePort 8333 10.21.120.8:8334", torrc)
                 self.assertIn("HiddenServicePort 8332 10.21.120.8:8332", torrc)
+                self.assertIn("HiddenServicePort 50001 10.21.120.8:50003", torrc)
                 self.assertEqual((root / "data/tor").stat().st_mode & 0o777, 0o700)
 
     def test_compose_contract(self):
@@ -219,6 +231,7 @@ done
                     [
                         "${APP_BITCOIN_ROOTS_P2P_PORT}:${APP_BITCOIN_ROOTS_P2P_PORT}",
                         "${APP_BITCOIN_ROOTS_RPC_PORT}:${APP_BITCOIN_ROOTS_RPC_PORT}",
+                        "${APP_BITCOIN_ROOTS_ELECTRUM_PORT}:${APP_BITCOIN_ROOTS_ELECTRUM_PORT}",
                     ],
                 )
                 self.assertEqual(services["app"]["user"], "1000:1000")

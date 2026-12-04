@@ -18,6 +18,7 @@ export APP_BITCOIN_ROOTS_RPC_PORT="8332"
 export APP_BITCOIN_ROOTS_P2P_PORT="8333"
 export APP_BITCOIN_ROOTS_P2P_WHITEBIND_PORT="8335"
 export APP_BITCOIN_ROOTS_TOR_PORT="8334"
+export APP_BITCOIN_ROOTS_ELECTRUM_PORT="50003"
 export APP_BITCOIN_ROOTS_ZMQ_RAWBLOCK_PORT="28332"
 export APP_BITCOIN_ROOTS_ZMQ_RAWTX_PORT="28333"
 export APP_BITCOIN_ROOTS_ZMQ_HASHBLOCK_PORT="28334"
@@ -92,9 +93,11 @@ export APP_BITCOIN_ROOTS_NETWORK_ELECTRS
 # HIDDEN SERVICES (stored under Bitcoin Roots' persistent data/tor directory)
 _roots_rpc_hs_file="${_roots_data_root}/tor/rpc/hostname"
 _roots_p2p_hs_file="${_roots_data_root}/tor/p2p/hostname"
+_roots_electrum_hs_file="${_roots_data_root}/tor/electrum/hostname"
 APP_BITCOIN_ROOTS_RPC_HIDDEN_SERVICE=$(cat "${_roots_rpc_hs_file}" 2>/dev/null || echo "notyetset.onion")
 APP_BITCOIN_ROOTS_P2P_HIDDEN_SERVICE=$(cat "${_roots_p2p_hs_file}" 2>/dev/null || echo "notyetset.onion")
-export APP_BITCOIN_ROOTS_RPC_HIDDEN_SERVICE APP_BITCOIN_ROOTS_P2P_HIDDEN_SERVICE
+APP_BITCOIN_ROOTS_ELECTRUM_HIDDEN_SERVICE=$(cat "${_roots_electrum_hs_file}" 2>/dev/null || echo "notyetset.onion")
+export APP_BITCOIN_ROOTS_RPC_HIDDEN_SERVICE APP_BITCOIN_ROOTS_P2P_HIDDEN_SERVICE APP_BITCOIN_ROOTS_ELECTRUM_HIDDEN_SERVICE
 
 # Canonical APP_BITCOIN_* exports for apps depending on `bitcoin`
 for _roots_var in \
@@ -127,5 +130,12 @@ do
 	fi
 done
 
+# Canonical APP_ELECTRS_* exports for apps depending on `electrs` (e.g., Mempool)
+# Requires Built-in Electrum Server enabled in Bitcoin Roots Settings > Interfaces.
+export APP_ELECTRS_IP="${APP_ELECTRS_IP:=${APP_BITCOIN_ROOTS_NODE_IP}}"
+export APP_ELECTRS_NODE_IP="${APP_ELECTRS_NODE_IP:=${APP_BITCOIN_ROOTS_NODE_IP}}"
+export APP_ELECTRS_NODE_PORT="${APP_ELECTRS_NODE_PORT:=${APP_BITCOIN_ROOTS_ELECTRUM_PORT}}"
+export APP_ELECTRS_RPC_HIDDEN_SERVICE="${APP_ELECTRS_RPC_HIDDEN_SERVICE:=${APP_BITCOIN_ROOTS_ELECTRUM_HIDDEN_SERVICE}}"
+
 unset _roots_data_root _roots_entropy_identifier _roots_settings_file _roots_chain _roots_ipc \
-	_roots_rpc_hs_file _roots_p2p_hs_file _roots_var _roots_bitcoin_var _roots_src_var
+	_roots_rpc_hs_file _roots_p2p_hs_file _roots_electrum_hs_file _roots_var _roots_bitcoin_var _roots_src_var
