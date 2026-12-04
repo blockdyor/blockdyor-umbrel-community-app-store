@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.4-blockdyor.2"
+version: "32.1.0-roots.4-blockdyor.3"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -51,10 +51,12 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Polishes the Connect > Electrum UI on Bitcoin Roots v32.1-roots.4: adds a
-  live rolling-window completion ETA alongside the indexing progress bar and
-  Index DB size, optically centers the wallet icon and label inside the Connect
-  button, and removes the unnecessary copy icon on the SSL status row.
+  Adds a safe two-step Delete Index Data cleanup option inside Connect >
+  Electrum whenever Built-in Electrum Server is disabled and unused
+  txoscriptindex / txospenderindex files remain on disk (strictly preserving
+  txindex, blocks, and chainstate, and refused by the backend if Electrum or
+  either index is still active). Includes the live rolling-window indexing ETA
+  and Connect UI polish on Bitcoin Roots v32.1-roots.4.
 widgets:
   - id: "stats"
     type: "four-stats"
