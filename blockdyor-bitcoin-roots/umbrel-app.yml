@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.4-blockdyor.5"
+version: "32.1.0-roots.4-blockdyor.7"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -51,13 +51,17 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Fixes the initial dashboard load and refresh glitch where Latest Blocks
-  briefly flashed empty black cubes, disappeared, and re-mounted before showing
-  the real blocks: adds an explicit initial loading sync stage, populates block
-  face textures synchronously before frame 1, avoids empty cube remounts, and
-  fades the 3D blocks canvas in smoothly once the first ready frame renders.
-  Also prevents Insights charts from briefly showing a syncing state on initial
-  load.
+  Adds a strictly zero-private-key Watch-Only Wallet tab inside the native
+  Bitcoin Roots UI (Home | Wallet | Insights | Settings): import public output
+  descriptors, xpub/zpub keys, or Sparrow/Coldcard/Jade/Passport/Keystone JSON
+  exports (private keys are rejected both client-side and by bitcoind), track
+  balances with privacy blur and BTC/sats toggle, receive real-time in-app
+  incoming and outgoing transaction notifications via bitcoind -walletnotify,
+  manage UTXO Coin Control with freeze/lock and address-reuse alerts, build
+  unsigned PSBT v0/v2 transactions with animated UR:CRYPTO-PSBT QR codes (for
+  Blockstream Jade, SeedSigner, Passport, Keystone, Krux, and Coldcard Q) plus
+  .psbt file/Base64 handoff and multisig combining, and verify BIP322 proofs or
+  inspect/broadcast raw transactions locally.
 widgets:
   - id: "stats"
     type: "four-stats"
