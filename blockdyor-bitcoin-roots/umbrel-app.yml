@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.4-blockdyor.9"
+version: "32.1.0-roots.4-blockdyor.11"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -51,11 +51,11 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Rebuilds the Watch-Only Wallet UI to match the native Bitcoin Roots visual
-  craft (clean #F7931A underline tabs, recessed #2B2525 inputs, Settings-style
-  glossy orange toggle, orange-outlined Receive QR, and balanced spacing across
-  all six views) and fixes the empty-body JSON Content-Type error when unloading
-  or loading wallets or generating a fresh receive address.
+  Matches the Watch-Only Wallet tab bar and typography scale verbatim with
+  Settings and Home (12px tabs, active tab highlight with #F7931A underline,
+  compact 30px balance, and refined row sizes), fixes Transaction Detail modal
+  overflow and circular close button on half-screen windows, and fixes the
+  relative transaction timestamp calculation.
 widgets:
   - id: "stats"
     type: "four-stats"
