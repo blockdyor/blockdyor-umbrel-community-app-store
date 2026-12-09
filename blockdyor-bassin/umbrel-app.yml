@@ -1,5 +1,5 @@
 manifestVersion: 1
-version: "2.1.22"
+version: "2.2.0"
 id: blockdyor-bassin
 name: Bassin
 tagline: Solo Bitcoin Mining Pool (ckPool)
@@ -18,14 +18,14 @@ category: bitcoin
 dependencies:
   - bitcoin
 releaseNotes: >-
-  Smaller and faster Bassin UI and CKPool v1.2.0-5.
+  Major backend and dashboard milestone: upgrades CKPool to v1.9.0 (v1.9.0-1) with Stratum V2 security hardening and brings CKPool 1.9 controls and live block height into Bassin UI 2.2.0.
 
 
-  - Pre-compressed static gzip assets with immutable browser caching for hashed JS/CSS bundles
-  - Lazy-loads the 3D globe asynchronously so the Home dashboard paints immediately
-  - Replaces the 121 MiB offline GeoIP MMDB + C library with a compact 51.4 MiB pure-Python binary lookup table (zero persistent RAM, zero external requests)
-  - Removes unused fonts, favicons, UI components, dependencies, and redundant GeoJSON metadata (static bundle reduced from 4.5 MiB to 3.4 MiB)
-  - Compiles CKPool v1.2.0-5 with portable -O3 and LTO (-flto=auto) for faster share and Stratum processing
+    - Upgrades CKPool to tagged upstream v1.9.0 (126 commits, built with portable -O3 -flto=auto): Stratum V2 & Job Declaration security hardening, dedicated Bitcoin RPC connection for address validation, SV2 idle channel closing (dropidle), automatic 2-minute dead connection cleanup, and strict 0600 Noise key enforcement
+    - Adds Stratum V2 Channel Limits (sv2_max_channels and sv2_max_source_channels) in Settings → Stratum V2 with live Config API validation
+    - Displays active SV2 channels against the configured cap and per-source limit in Insights → Stratum V2
+    - Shows the current Bitcoin block height being mined on Insights (via local node getblockcount RPC)
+    - Displays Bassin v2.2.0 · CKPool v1.9.0-1 in the top bar
 
 
   Full changelog: https://github.com/blockdyor/bassin/blob/main/docs/whats-new.md
