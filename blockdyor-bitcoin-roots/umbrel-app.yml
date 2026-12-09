@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.4-blockdyor.7"
+version: "32.1.0-roots.4-blockdyor.8"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -51,17 +51,12 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Adds a strictly zero-private-key Watch-Only Wallet tab inside the native
-  Bitcoin Roots UI (Home | Wallet | Insights | Settings): import public output
-  descriptors, xpub/zpub keys, or Sparrow/Coldcard/Jade/Passport/Keystone JSON
-  exports (private keys are rejected both client-side and by bitcoind), track
-  balances with privacy blur and BTC/sats toggle, receive real-time in-app
-  incoming and outgoing transaction notifications via bitcoind -walletnotify,
-  manage UTXO Coin Control with freeze/lock and address-reuse alerts, build
-  unsigned PSBT v0/v2 transactions with animated UR:CRYPTO-PSBT QR codes (for
-  Blockstream Jade, SeedSigner, Passport, Keystone, Krux, and Coldcard Q) plus
-  .psbt file/Base64 handoff and multisig combining, and verify BIP322 proofs or
-  inspect/broadcast raw transactions locally.
+  Polishes the Wallet dock icon to match Home, Insights, and Settings with the
+  same #ED7300 orange fill, 3D glossy inner highlight, and balanced proportions.
+  Includes the strictly zero-private-key Watch-Only Wallet, UTXO Coin Control,
+  3-step PSBT v0/v2 builder with animated UR:CRYPTO-PSBT QR (Jade, SeedSigner,
+  Passport, Keystone, Krux, Coldcard Q), real-time incoming/outgoing tx alerts,
+  and local BIP322 verification.
 widgets:
   - id: "stats"
     type: "four-stats"
