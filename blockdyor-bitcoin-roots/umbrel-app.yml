@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.4-blockdyor.12"
+version: "32.1.0-roots.4-blockdyor.13"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -53,13 +53,12 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Cuts the multi-arch container image by 14.7 MiB compressed (down to 112.6 MiB
-  amd64 / 111.6 MiB arm64) by moving runtime onto lean debian:trixie-slim with
-  only the node binary and halving GeoIP tables via start-only + palette
-  encoding (30.5 MB to 15.7 MB raw, same 0.25 deg accuracy). Speeds up Home
-  load by replacing Recharts on the Connections donut with pure SVG (-385 KB
-  JS), lazy-loading Connect, converting globe.png to WebP, and parallelizing
-  locked-UTXO wallet lookups.
+  Rebuilds the Home Connections donut with true rounded-corner arcs, subtle
+  dimensional gradients, carved track channels, hover bloom, and glowing
+  circular legend dots while keeping Recharts out of the Home bundle. Polishes
+  the Globe info trigger, Header Connect button, etched-glass floating Dock,
+  Watch-Only Wallet balance glow and tabular-nums alignment, Insights stat
+  cards and gridlines, and Settings footer elevation.
 widgets:
   - id: "stats"
     type: "four-stats"
