@@ -34,7 +34,7 @@ description: >-
   everything works. Bitcoin Knots (9333/9332), Electrs (50001), and Fulcrum
   (50002) do not collide.
 
-  The home screenshot illustrates completed sync; its sync status and block heights were edited for the gallery.
+  Gallery screenshots illustrate completed sync, the built-in Electrum server, and the watch-only wallet using demo data.
 
 developer: Plan-B Foundation
 website: https://plan-b.foundation/bitcoin-roots
@@ -48,6 +48,7 @@ gallery:
   - https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/gallery_1.png
   - https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/gallery_2.png
   - https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/gallery_3.png
+  - https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/gallery_4.png
 path: ""
 defaultPassword: ""
 releaseNotes: >-
