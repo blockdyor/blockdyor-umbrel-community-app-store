@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.4-blockdyor.11"
+version: "32.1.0-roots.4-blockdyor.12"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -53,11 +53,13 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Matches the Watch-Only Wallet tab bar and typography scale verbatim with
-  Settings and Home (12px tabs, active tab highlight with #F7931A underline,
-  compact 30px balance, and refined row sizes), fixes Transaction Detail modal
-  overflow and circular close button on half-screen windows, and fixes the
-  relative transaction timestamp calculation.
+  Cuts the multi-arch container image by 14.7 MiB compressed (down to 112.6 MiB
+  amd64 / 111.6 MiB arm64) by moving runtime onto lean debian:trixie-slim with
+  only the node binary and halving GeoIP tables via start-only + palette
+  encoding (30.5 MB to 15.7 MB raw, same 0.25 deg accuracy). Speeds up Home
+  load by replacing Recharts on the Connections donut with pure SVG (-385 KB
+  JS), lazy-loading Connect, converting globe.png to WebP, and parallelizing
+  locked-UTXO wallet lookups.
 widgets:
   - id: "stats"
     type: "four-stats"
