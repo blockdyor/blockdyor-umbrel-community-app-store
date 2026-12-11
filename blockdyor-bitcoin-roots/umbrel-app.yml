@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.4-blockdyor.14"
+version: "32.1.0-roots.4-blockdyor.15"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -53,13 +53,13 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Flattens nested card-in-card surfaces across Watch-Only Wallet (Onboarding,
-  Activity, Tx Detail modal, Receive, UTXOs, PSBT Builder steps 1-3, and Tools)
-  with clean hairline dividers and consistent spacing. Refines Home, Header,
-  Dock, and Connect modal with a calm dark glass Connect button, warm-amber
-  pure-SVG Peers donut, unmasked Local RPC alerts, crisp Electrum sync state,
-  higher-contrast Insights charts and Peers table, Dock-clearing Settings card
-  height, white-thumb toggles, and a Bitcoin Roots on GitHub footer link.
+  Restores the Bitcoin Roots gradient header title, orange primary buttons
+  (Header Connect and Wallet Build PSBT), warm amber and coral palette across
+  Background glow, Globe transaction spheres, Connections donut, and Insights
+  Block Rewards chart, plus upstream Outfit typography on the Connections donut.
+  Fixes clipping on the 20x20 circular PSBT stepper badges, enforces square
+  circular geometry on Wallet badges and icon buttons, and adds a subtle warm
+  glow to the Watch-Only Wallet balance card.
 widgets:
   - id: "stats"
     type: "four-stats"
