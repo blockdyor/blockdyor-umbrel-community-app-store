@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.4-blockdyor.13"
+version: "32.1.0-roots.4-blockdyor.14"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -53,12 +53,13 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Rebuilds the Home Connections donut with true rounded-corner arcs, subtle
-  dimensional gradients, carved track channels, hover bloom, and glowing
-  circular legend dots while keeping Recharts out of the Home bundle. Polishes
-  the Globe info trigger, Header Connect button, etched-glass floating Dock,
-  Watch-Only Wallet balance glow and tabular-nums alignment, Insights stat
-  cards and gridlines, and Settings footer elevation.
+  Flattens nested card-in-card surfaces across Watch-Only Wallet (Onboarding,
+  Activity, Tx Detail modal, Receive, UTXOs, PSBT Builder steps 1-3, and Tools)
+  with clean hairline dividers and consistent spacing. Refines Home, Header,
+  Dock, and Connect modal with a calm dark glass Connect button, warm-amber
+  pure-SVG Peers donut, unmasked Local RPC alerts, crisp Electrum sync state,
+  higher-contrast Insights charts and Peers table, Dock-clearing Settings card
+  height, white-thumb toggles, and a Bitcoin Roots on GitHub footer link.
 widgets:
   - id: "stats"
     type: "four-stats"
