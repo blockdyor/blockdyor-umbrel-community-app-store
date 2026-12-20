@@ -6,7 +6,7 @@ services:
       APP_HOST: ${APP_BITCOIN_ROOTS_NODE_IP}
       APP_PORT: 3000
   app:
-    image: ghcr.io/blockdyor/umbrel-bitcoin-roots:v32.1-roots.4-blockdyor.15@sha256:85bdecc6310732171b5ea5e74fb6b8335e5a5194ef0548e57bb3b0a4e34457e5
+    image: ghcr.io/blockdyor/umbrel-bitcoin-roots:v32.1-roots.4-blockdyor.16@sha256:3bcb230935b9e5d1cc1b2521fdaf4d18bcbf13d566a9b42e103284b411a1202d
     user: '1000:1000'
     restart: on-failure
     stop_grace_period: 15m30s
@@ -20,7 +20,7 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data:/data
     environment:
-      APPS_SUBNET: ${NETWORK_IP}/16
+      APPS_SUBNET: ${NETWORK_IP:-10.21.0.0}/16
       BITCOIND_IP: ${APP_BITCOIN_ROOTS_NODE_IP}
       RPC_USER: ${APP_BITCOIN_ROOTS_RPC_USER}
       RPC_PASS: ${APP_BITCOIN_ROOTS_RPC_PASS}
@@ -45,6 +45,20 @@ services:
       ELECTRUM_PORT: ${APP_BITCOIN_ROOTS_ELECTRUM_PORT}
       ELECTRUM_TOR_PORT: 50001
       ELECTRUM_HIDDEN_SERVICE_FILE: /data/tor/electrum/hostname
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          info=$$(bitcoin-cli -datadir=/data/bitcoin -rpcport="$${RPC_PORT:-8332}" getblockchaininfo) || exit 1;
+          printf '%s' "$$info" | grep -q '"initialblockdownload": true' && exit 0;
+          [ "$$(bitcoin-cli -datadir=/data/bitcoin -rpcport="$${RPC_PORT:-8332}" getconnectioncount)" -eq 0 ] && exit 0;
+          rules='["segwit"]';
+          printf '%s' "$$info" | grep -q '"chain": "signet"' && rules='["segwit","signet"]';
+          bitcoin-cli -datadir=/data/bitcoin -rpcport="$${RPC_PORT:-8332}" getblocktemplate "{\"rules\":$$rules}" >/dev/null
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     networks:
       default:
         ipv4_address: ${APP_BITCOIN_ROOTS_NODE_IP}
