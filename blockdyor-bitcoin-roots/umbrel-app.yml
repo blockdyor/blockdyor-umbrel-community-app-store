@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.4-blockdyor.17-patch.1"
+version: "32.1.0-roots.4-blockdyor.17-patch.2"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -53,8 +53,8 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Fixes a startup failure after updating to .17 when Tor could not write
-  public onion addresses. The update repairs directory permissions automatically.
+  Restores dashboard access on umbrelOS 2 when Bitcoin Roots reports “Not running”
+  despite the node being online. Also repairs Tor directory permissions on upgrade.
   Your existing onion identities, wallets, settings and blockchain data stay in place.
 widgets:
   - id: "stats"

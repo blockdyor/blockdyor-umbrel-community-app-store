@@ -152,12 +152,18 @@ try {
 		dataRoot: dataRoots['blockdyor-bitcoin-roots'],
 		file: path.join(dirs.roots, 'exports.sh'),
 	}
+	// Use the package's own gateway detection, with a loopback port simulating Umbrel 2.
+	process.env.SCRIPT_DOCKER_FRAGMENTS = workDir
+	process.env.GATEWAY_IP = TEST_GATEWAY
+	const gatewayFragment = path.join(workDir, 'docker-compose.app_gateway.yml')
+	await writeFile(gatewayFragment, `services:\n  app:\n    ports:\n      - '127.0.0.1:13000:3000'\n`)
 	const rootsEnv = sourceUmbrelEnv({
 		...envArgs,
 		callerApp: 'blockdyor-bitcoin-roots',
 		appDir: dirs.roots,
 		exportsChain: [rootsExport],
 	})
+	assert.equal(rootsEnv.APP_BITCOIN_ROOTS_MANAGEMENT_PROXY_IP, TEST_GATEWAY)
 
 	// Derive dependent environments before the UID 1000 node rewrites settings with mode 0600.
 	// The CI runner can have a different UID. Keep the node's private files private.
@@ -189,11 +195,8 @@ try {
 	// Leave root-owned bind mounts for the package's startup dependency to repair.
 	const torDir = path.join(dirs.roots, 'data/tor')
 	run(SUDO_BIN, ['install', '-d', '-o', '0', '-g', '0', '-m', '0755', torDir, path.join(torDir, 'public')])
-	// Only this isolated test uses a loopback host port in place of Umbrel's app proxy.
-	const rootsOverride = path.join(workDir, 'roots-override.yml')
-	await writeFile(rootsOverride, `services:\n  app:\n    environment:\n      MANAGEMENT_PROXY_IP: ${TEST_GATEWAY}\n    ports:\n      - '127.0.0.1:13000:3000'\n`)
 	const coreFiles = [path.join(dirs.core, 'docker-compose.yml'), netOverride]
-	const rootsFiles = [path.join(dirs.roots, 'docker-compose.yml'), netOverride, rootsOverride]
+	const rootsFiles = [path.join(dirs.roots, 'docker-compose.yml'), netOverride, gatewayFragment]
 	composeCalls.push(
 		{project: projects.core, files: coreFiles, env: coreEnv},
 		{project: projects.roots, files: rootsFiles, env: rootsEnv},
@@ -239,6 +242,9 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 		assert.equal(JSON.parse(rootsCli('getblockchaininfo')).blocks, 101)
 		assert.equal(rootsCli('getblockhash', '101'), expectedHash101)
 		compose(projects.roots, rootsFiles, rootsEnv, 'exec', '-T', 'app', 'test', '-S', '/data/bitcoin/regtest/node.sock')
+		const status = await fetch('http://127.0.0.1:13000/api/bitcoind/status')
+		assert.equal(status.status, 200)
+		assert.equal((await status.json()).running, true)
 		const res = await fetch('http://127.0.0.1:13000/api/bitcoind/version')
 		assert.equal(res.status, 200)
 		const v = await res.json()

@@ -6,6 +6,12 @@ export APP_BITCOIN_ROOTS_NODE_IP="10.21.120.8"
 export APP_BITCOIN_ROOTS_TOR_IP="10.21.120.9"
 export APP_BITCOIN_ROOTS_TOR_PROXY_IP="${APP_BITCOIN_ROOTS_TOR_IP}"
 export APP_BITCOIN_ROOTS_I2P_IP="10.21.120.10"
+# umbrelOS 2 runs the app gateway on the host and removes the app_proxy
+# container. Both generations export GATEWAY_IP, so check the runtime fragment.
+export APP_BITCOIN_ROOTS_MANAGEMENT_PROXY_IP="10.21.120.11"
+if [[ -n "${SCRIPT_DOCKER_FRAGMENTS:-}" && -f "${SCRIPT_DOCKER_FRAGMENTS}/docker-compose.app_gateway.yml" ]]; then
+	export APP_BITCOIN_ROOTS_MANAGEMENT_PROXY_IP="${GATEWAY_IP:?Umbrel app gateway address is required}"
+fi
 export APP_BITCOIN_ROOTS_I2P_DAEMON_IP="${APP_BITCOIN_ROOTS_I2P_IP}"
 
 # DATA DIR (supports umbrelOS relocated storage via EXPORTS_APP_DATA_DIR)

@@ -13,6 +13,7 @@ import {
 	CHMOD_BIN,
 	DOCKER_BIN,
 	SUDO_BIN,
+	TEST_GATEWAY,
 	UMBREL_APPS_BASE,
 	compose,
 	createSecrets,
@@ -124,7 +125,13 @@ networks:
 	const envArgs = {workDir, umbrelSeed, torControlSecret, dataRoots}
 
 	// 1. Boot blockdyor-bitcoin-roots
+	// Simulate Umbrel 2's gateway fragment before the real package exports are sourced.
+	process.env.SCRIPT_DOCKER_FRAGMENTS = workDir
+	process.env.GATEWAY_IP = TEST_GATEWAY
+	const gatewayFragment = path.join(workDir, 'docker-compose.app_gateway.yml')
+	await writeFile(gatewayFragment, `services:\n  app:\n    ports:\n      - '127.0.0.1:13000:3000'\n`)
 	const rootsEnv = sourceUmbrelEnv({...envArgs, callerApp: 'blockdyor-bitcoin-roots', appDir: rootsDir, exportsChain: [rootsExport]})
+	assert.equal(rootsEnv.APP_BITCOIN_ROOTS_MANAGEMENT_PROXY_IP, TEST_GATEWAY)
 	assert.equal(rootsEnv.APP_BITCOIN_RPC_PORT, '8332')
 	assert.equal(rootsEnv.APP_BITCOIN_P2P_PORT, '8333')
 	assert.equal(rootsEnv.APP_BITCOIN_NETWORK, 'regtest')
@@ -155,7 +162,7 @@ networks:
 	const torDir = path.join(rootsDir, 'data/tor')
 	run(SUDO_BIN, ['install', '-d', '-o', '1000', '-g', '1000', '-m', '0700', torDir])
 	run(SUDO_BIN, ['install', '-d', '-o', '0', '-g', '0', '-m', '0755', path.join(torDir, 'public')])
-	const rootsFiles = [path.join(rootsDir, 'docker-compose.yml'), netOverride]
+	const rootsFiles = [path.join(rootsDir, 'docker-compose.yml'), netOverride, gatewayFragment]
 	composeCalls.push({project: rootsProject, files: rootsFiles, env: rootsEnv})
 	console.log('==> Starting blockdyor-bitcoin-roots (app + tor + i2p)...')
 	compose(rootsProject, rootsFiles, rootsEnv, 'up', '-d', 'app', 'tor', 'i2p')
@@ -180,6 +187,20 @@ networks:
 		assert.equal(info.chain, 'regtest')
 		compose(rootsProject, rootsFiles, rootsEnv, 'exec', '-T', 'app', 'test', '-S', '/data/bitcoin/regtest/node.sock')
 	})
+
+	await until('Gateway can read the dashboard status', async () => {
+		const response = await fetch('http://127.0.0.1:13000/api/bitcoind/status')
+		assert.equal(response.status, 200)
+		assert.equal((await response.json()).running, true)
+	})
+	// A separate peer on the same bridge must not gain management access.
+	const appImage = JSON.parse(compose(rootsProject, rootsFiles, rootsEnv, 'config', '--format', 'json')).services.app.image
+	const peerStatus = run(DOCKER_BIN, [
+		'run', '--rm', '--network', networkName, '--entrypoint', 'node', appImage,
+		'--input-type=module', '-e', 'console.log((await fetch(process.argv[1])).status)',
+		`http://${rootsEnv.APP_BITCOIN_ROOTS_NODE_IP}:3000/api/bitcoind/status`,
+	])
+	assert.equal(peerStatus.trim(), '403')
 
 	const versionInfo = JSON.parse(
 		compose(

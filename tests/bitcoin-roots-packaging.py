@@ -168,6 +168,35 @@ done
                 self.assertEqual(t4_env["APP_BITCOIN_IPC_ENABLED"], "true")
                 self.assertEqual(t4_env["APP_BITCOIN_IPC_SOCKET_RELATIVE_PATH"], "testnet4/node.sock")
 
+    def test_management_proxy_selection(self):
+        script = """
+set -euo pipefail
+derive_entropy() { printf '%s' "$1" | sha256sum | cut -d ' ' -f 1; }
+unset APP_BITCOIN_ROOTS_MANAGEMENT_PROXY_IP
+source "$1"
+printenv APP_BITCOIN_ROOTS_MANAGEMENT_PROXY_IP
+"""
+        def proxy_ip(package: Path, env: dict):
+            return subprocess.check_output(
+                ["bash", "-c", script, "test", str(package / "exports.sh")],
+                env=env, text=True, timeout=10,
+            ).strip()
+
+        for package in packages:
+            with self.subTest(package=package), tempfile.TemporaryDirectory() as tmp:
+                env = dict(
+                    os.environ,
+                    EXPORTS_APP_ID=package.name,
+                    EXPORTS_APP_DATA_DIR=tmp,
+                    SCRIPT_DOCKER_FRAGMENTS=tmp,
+                    GATEWAY_IP="10.21.0.42",
+                )
+
+                # Legacy installations may also define GATEWAY_IP.
+                self.assertEqual(proxy_ip(package, env), "10.21.120.11")
+                (Path(tmp) / "docker-compose.app_gateway.yml").touch()
+                self.assertEqual(proxy_ip(package, env), env["GATEWAY_IP"])
+
     def test_tor_entrypoint(self):
         for package in packages:
             with self.subTest(package=package), tempfile.TemporaryDirectory() as tmp:
@@ -246,7 +275,10 @@ done
                 )
                 proxy = services["app_proxy"]["networks"]["default"]["ipv4_address"]
                 self.assertEqual(proxy, "10.21.120.11")
-                self.assertEqual(services["app"]["environment"]["MANAGEMENT_PROXY_IP"], proxy)
+                self.assertEqual(
+                    services["app"]["environment"]["MANAGEMENT_PROXY_IP"],
+                    "${APP_BITCOIN_ROOTS_MANAGEMENT_PROXY_IP:-" + proxy + "}",
+                )
                 self.assertEqual(services["app"]["environment"]["P2P_INGRESS_PORT"], 38333)
                 self.assertEqual(services["tor"]["environment"]["EXPORT_ONION_HOSTNAMES"], "1")
                 self.assertCountEqual(
