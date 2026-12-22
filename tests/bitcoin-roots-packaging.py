@@ -205,6 +205,7 @@ done
                 )
                 res = subprocess.run(
                     ["bash", str(entry)],
+                    timeout=15,
                     env=env,
                     capture_output=True,
                     text=True,
@@ -236,7 +237,9 @@ done
                     {"APP_HOST": "${APP_BITCOIN_ROOTS_NODE_IP}", "APP_PORT": 3000},
                 )
                 version = load_yaml(package / "umbrel-app.yml")["version"]
-                tag = "v" + version.replace(".0-roots.", "-roots.")
+                # Umbrel package revisions can repair Compose without rebuilding the app.
+                image_version = re.sub(r"-patch\.[1-9][0-9]*$", "", version)
+                tag = "v" + image_version.replace(".0-roots.", "-roots.")
                 self.assertEqual(
                     services["app"]["image"].split("@")[0],
                     f"ghcr.io/blockdyor/umbrel-bitcoin-roots:{tag}",
@@ -263,7 +266,13 @@ done
                 )
                 for folder in ("app", "bitcoin", "tor/public"):
                     self.assertTrue((package / "data" / folder / ".gitkeep").is_file())
-                for svc_name in ("app", "tor", "i2p"):
+                init = services["tor-init"]
+                self.assertEqual(init["network_mode"], "none")
+                self.assertTrue(init["read_only"])
+                self.assertEqual(init["volumes"], ["${APP_DATA_DIR}/data/tor:/data/tor"])
+                self.assertEqual(services["tor"]["depends_on"]["tor-init"]["condition"], "service_completed_successfully")
+                self.assertEqual(services["app"]["depends_on"]["tor"]["condition"], "service_healthy")
+                for svc_name in ("app", "tor", "tor-init", "i2p"):
                     image = services[svc_name]["image"]
                     self.assertRegex(
                         image,

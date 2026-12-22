@@ -151,7 +151,10 @@ networks:
 		assert.equal(env.APP_BITCOIN_IPC_ENABLED, 'true')
 	}
 
-	run(SUDO_BIN, ['chown', '-R', '1000:1000', path.join(rootsDir, 'data/tor')])
+	// Reproduce Docker-created mounts on upgrade. The package must prepare these before Tor starts.
+	const torDir = path.join(rootsDir, 'data/tor')
+	run(SUDO_BIN, ['install', '-d', '-o', '1000', '-g', '1000', '-m', '0700', torDir])
+	run(SUDO_BIN, ['install', '-d', '-o', '0', '-g', '0', '-m', '0755', path.join(torDir, 'public')])
 	const rootsFiles = [path.join(rootsDir, 'docker-compose.yml'), netOverride]
 	composeCalls.push({project: rootsProject, files: rootsFiles, env: rootsEnv})
 	console.log('==> Starting blockdyor-bitcoin-roots (app + tor + i2p)...')
@@ -194,6 +197,26 @@ networks:
 	assert.equal(versionInfo.implementation, 'Bitcoin Roots')
 	assert.match(versionInfo.version, /^v\d+\.\d+(?:\.\d+)?-roots\.\d+$/)
 	console.log('PASS: Bitcoin Roots booted:', versionInfo)
+
+	const readOnions = () => {
+		const exec = (service, ...args) => compose(rootsProject, rootsFiles, rootsEnv, 'exec', '-T', service, ...args)
+		const files = ['p2p', 'rpc', 'electrum'].map((kind) => `/data/tor/${kind}/hostname`)
+		const expected = exec('tor', 'cat', ...files).trim().split('\n')
+		assert.equal(expected.length, files.length)
+		for (const host of expected) assert.match(host, /^[a-z2-7]{56}\.onion$/)
+		const visible = exec('app', 'node', '-e', `
+			const fs = require('node:fs')
+			const assert = require('node:assert/strict')
+			assert.equal(process.getuid(), 1000)
+			for (const file of process.argv.slice(1)) {
+				assert.deepEqual(fs.readdirSync(require('node:path').dirname(file)), ['hostname'])
+				console.log(fs.readFileSync(file, 'utf8').trim())
+			}
+		`, ...files)
+		assert.deepEqual(visible.trim().split('\n'), expected)
+		return expected
+	}
+	const onions = await until('Tor exports only public hostnames to the node', readOnions)
 
 	bcli('createwallet', 'miner')
 	const minerAddr = bcli('-rpcwallet=miner', 'getnewaddress')
@@ -322,6 +345,7 @@ chown -R 1000:1000 "${rootsDir}/data/bitcoin"
 	await until('Migrated Bitcoin Roots boots immediately at height 113', () => {
 		assert.equal(JSON.parse(bcli('getblockchaininfo')).blocks, 113)
 	})
+	await until('Tor identities survive the app restart', () => assert.deepEqual(readOnions(), onions))
 	await until('CLN stays synced at height 113 after migration', () => {
 		assert.equal(lcli('getinfo').blockheight, 113)
 	})

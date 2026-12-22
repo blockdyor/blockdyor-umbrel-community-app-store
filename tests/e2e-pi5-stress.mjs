@@ -186,7 +186,9 @@ try {
 		assert.equal(env.APP_BITCOIN_IPC_ENABLED, 'true')
 	}
 
-	run(SUDO_BIN, ['chown', '-R', '1000:1000', path.join(dirs.roots, 'data/tor')])
+	// Leave root-owned bind mounts for the package's startup dependency to repair.
+	const torDir = path.join(dirs.roots, 'data/tor')
+	run(SUDO_BIN, ['install', '-d', '-o', '0', '-g', '0', '-m', '0755', torDir, path.join(torDir, 'public')])
 	// Only this isolated test uses a loopback host port in place of Umbrel's app proxy.
 	const rootsOverride = path.join(workDir, 'roots-override.yml')
 	await writeFile(rootsOverride, `services:\n  app:\n    environment:\n      MANAGEMENT_PROXY_IP: ${TEST_GATEWAY}\n    ports:\n      - '127.0.0.1:13000:3000'\n`)
@@ -479,8 +481,16 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 			assert.deepEqual(new Set(Object.keys(endpoint)), new Set(['host', 'port']))
 		}
 		assert.match(details.rpc.tor.host, /^[a-z2-7]{56}\.onion$/)
+		assert.match(details.electrum.tor.host, /^[a-z2-7]{56}\.onion$/)
 		return details
 	})
+	compose(projects.roots, rootsFiles, rootsEnv, 'exec', '-T', 'app', 'node', '-e', `
+		const fs = require('node:fs')
+		const assert = require('node:assert/strict')
+		for (const kind of ['p2p', 'rpc', 'electrum']) {
+			assert.deepEqual(fs.readdirSync('/data/tor/' + kind), ['hostname'])
+		}
+	`)
 
 	const patchRes = await fetch('http://127.0.0.1:13000/api/config/settings', {
 		method: 'PATCH',
@@ -566,6 +576,7 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 		const details = await (await fetch('http://127.0.0.1:13000/api/connect/details')).json()
 		assert.equal(details.p2p.tor.host, onionsBefore.p2p.tor.host)
 		assert.equal(details.rpc.tor.host, onionsBefore.rpc.tor.host)
+		assert.equal(details.electrum.tor.host, onionsBefore.electrum.tor.host)
 		return info.blocks
 	})
 	console.log(`  Post-SIGKILL clean recovery height: ${recoveredHeight} (pre-kill=${preKillHeight}; unflushed regtest LevelDB rollback is expected on power loss)`)

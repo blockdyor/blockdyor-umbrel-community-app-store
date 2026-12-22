@@ -69,7 +69,35 @@ services:
     networks:
       default:
         ipv4_address: ${APP_BITCOIN_ROOTS_NODE_IP}
+  # Docker can create missing bind sources as root during an upgrade.
+  tor-init:
+    image: alpine:3.22.1@sha256:4bcff63911fcb4448bd4fdacec207030997caf25e9bea4045fa6c8c44de311d1
+    user: '0:0'
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    security_opt: ['no-new-privileges:true']
+    volumes:
+      - ${APP_DATA_DIR}/data/tor:/data/tor
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        for dir in /data/tor /data/tor/public /data/tor/public/p2p /data/tor/public/rpc /data/tor/public/electrum; do
+          if [ -L "$$dir" ]; then
+            echo "Refusing symbolic link at $$dir" >&2
+            exit 1
+          fi
+          mkdir -p "$$dir"
+          chmod 700 "$$dir"
+          chown -h 1000:1000 "$$dir"
+        done
   tor:
+    depends_on:
+      tor-init:
+        condition: service_completed_successfully
     image: ghcr.io/getumbrel/tor:0.4.9.11@sha256:e382b8629c0dfef6ceb396b062622d4e4e955b19d6f16b883fd2c0723ad5671a
     user: '1000:1000'
     restart: on-failure

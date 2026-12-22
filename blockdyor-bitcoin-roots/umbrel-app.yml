@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.4-blockdyor.17"
+version: "32.1.0-roots.4-blockdyor.17-patch.1"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -53,11 +53,9 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Incoming peer preferences now control external clearnet and Tor listeners.
-  RPC credentials require an explicit reveal. The management API accepts only
-  the app proxy and local requests, with separate access for dashboard widgets.
-  Wallet loading checks watch-only status before enabling startup persistence.
-  The node now preserves unreadable settings for recovery.
+  Fixes a startup failure after updating to .17 when Tor could not write
+  public onion addresses. The update repairs directory permissions automatically.
+  Your existing onion identities, wallets, settings and blockchain data stay in place.
 widgets:
   - id: "stats"
     type: "four-stats"
