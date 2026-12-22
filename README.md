@@ -33,7 +33,7 @@
 
 | App | What it does | Store version | Web UI |
 | --- | --- | --- | --- |
-| [**Bitcoin Roots**](#bitcoin-roots) | Validate blocks, follow a watch-only wallet and serve other apps. | `32.1.0-roots.4-blockdyor.18` | `2111` |
+| [**Bitcoin Roots**](#bitcoin-roots) | Validate blocks, follow a watch-only wallet and serve other apps. | `32.1.0-roots.4-blockdyor.19` | `2111` |
 | [**Bassin**](#bassin) | Point miners at your own CKPool solo mining pool. | `2.2.1` | `5009` |
 
 ## Add to umbrelOS
@@ -56,7 +56,9 @@ https://github.com/blockdyor/blockdyor-umbrel-community-app-store
 
 Bitcoin Roots runs a full node with persistent Tor and I2P services. **Home** shows peers, recent blocks and synchronization progress. **Connect** provides the addresses for your own node.
 
-**New in .18** — The watch-only wallet separates pending funds from confirmed balances and shows confirmations alongside each transaction. If the dashboard loses contact with the backend, it shows **Status unavailable**. **Not running** means the backend confirmed the node stopped.
+**Wallet** uses the same dark cards as Insights. UTXO and transaction counts sit below your confirmed balance. Pending funds appear on a separate line, and each transaction opens to show its details.
+
+If Home shows **Status unavailable**, the dashboard will retry automatically. **Not running** means the backend confirmed the node stopped.
 
 <p align="center">
   <img src="blockdyor-bitcoin-roots/gallery_2.png" width="820" alt="Watch-only wallet with a confirmed balance, pending funds and recent payments shown using sample data">
@@ -138,7 +140,7 @@ Keep [RPC](https://github.com/bitcoin/bitcoin/blob/master/doc/JSON-RPC-interface
 
 Yes. Bitcoin Core must be stopped while Roots runs. Knots uses `9333` and `9332`. Keep each node’s data separate and follow the [migration guide](MIGRATION.md) to switch providers.
 
-**Do I need to move my blockchain to install .18?**
+**Do I need to move my blockchain for a Bitcoin Roots update?**
 
 Existing Bitcoin Roots users can update in place. The migration guide is for people switching from a different Bitcoin app.
 

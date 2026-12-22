@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.4-blockdyor.18"
+version: "32.1.0-roots.4-blockdyor.19"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -53,14 +53,13 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  The watch-only wallet now separates pending funds from confirmed balances.
-  Activity shows confirmations and block heights alongside each payment.
-  Receive and Build PSBT are easier to find on smaller screens.
+  Wallet now uses the same dark cards and typography as Insights. The
+  UTXO and transaction counts sit beside the secondary balance again.
+  Pending funds appear on their own line when present.
 
 
-  Home shows Status unavailable when it cannot reach the node and retries
-  automatically. Not running appears only when the backend reports a stopped
-  node. Existing Bitcoin Roots users can update in place.
+  This update changes the wallet display only. Node settings and connections
+  to other Umbrel apps stay the same.
 widgets:
   - id: "stats"
     type: "four-stats"
