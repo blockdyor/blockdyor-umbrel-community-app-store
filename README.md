@@ -10,196 +10,153 @@
 <h1 align="center">blockdyor Community App Store</h1>
 
 <p align="center">
-  <em>Self-hosted Bitcoin &amp; sovereignty apps for umbrelOS — digest-pinned, multi-arch, ready to run.</em>
+  Run a Bitcoin node and a solo mining pool on umbrelOS.
 </p>
 
 <p align="center">
-  <a href="https://github.com/blockdyor/blockdyor-umbrel-community-app-store/stargazers"><img src="https://img.shields.io/github/stars/blockdyor/blockdyor-umbrel-community-app-store?style=flat-square&color=111111&label=stars" alt="Stars"></a>
-  <img src="https://img.shields.io/badge/umbrelOS-1.1%2B-111111?style=flat-square" alt="umbrelOS 1.1+">
-  <img src="https://img.shields.io/badge/apps-2-111111?style=flat-square" alt="2 apps">
+  <a href="https://github.com/blockdyor/blockdyor-umbrel-community-app-store/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/blockdyor/blockdyor-umbrel-community-app-store/ci.yml?branch=master&style=flat-square&label=Store%20CI" alt="Store CI"></a>
+  <a href="https://sonarcloud.io/summary/overall?id=blockdyor_blockdyor-umbrel-community-app-store"><img src="https://sonarcloud.io/api/project_badges/measure?project=blockdyor_blockdyor-umbrel-community-app-store&metric=alert_status" alt="SonarCloud quality gate"></a>
   <img src="https://img.shields.io/badge/arch-amd64%20%7C%20arm64-111111?style=flat-square" alt="amd64 and arm64">
   <a href="https://blockdyor.com"><img src="https://img.shields.io/badge/web-blockdyor.com-F7931A?style=flat-square" alt="blockdyor.com"></a>
 </p>
 
 <p align="center">
-  <a href="#bassin"><img src="blockdyor-bassin/icon.svg" width="84" height="84" alt="Bassin"></a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="#bitcoin-roots"><img src="blockdyor-bitcoin-roots/icon.svg" width="84" height="84" alt="Bitcoin Roots"></a>
+  <a href="#add-to-umbrelos">Install</a> ·
+  <a href="#bitcoin-roots">Bitcoin Roots</a> ·
+  <a href="#bassin">Bassin</a> ·
+  <a href="MIGRATION.md">Migration</a> ·
+  <a href="#ports--network">Ports</a> ·
+  <a href="#faq">FAQ</a>
 </p>
 
-<p align="center">
-  <sub>
-    <a href="#apps">Apps</a> &middot;
-    <a href="#add-to-umbrelos">Quick Start</a> &middot;
-    <a href="#bassin">Bassin</a> &middot;
-    <a href="#bitcoin-roots">Bitcoin Roots</a> &middot;
-    <a href="#ports--network">Ports &amp; Network</a> &middot;
-    <a href="#faq">FAQ</a>
-  </sub>
-</p>
+## Apps
 
----
+| App | What it does | Store version | Web UI |
+| --- | --- | --- | --- |
+| [**Bitcoin Roots**](#bitcoin-roots) | Validate blocks, follow a watch-only wallet and serve other apps. | `32.1.0-roots.4-blockdyor.18` | `2111` |
+| [**Bassin**](#bassin) | Point miners at your own CKPool solo mining pool. | `2.2.1` | `5009` |
 
 ## Add to umbrelOS
 
-1. Open **App Store** on your Umbrel.
-2. Click the **&ctdot;** menu in the top-right corner and choose **Community App Stores**.
-3. Paste this repository URL and click **Add**:
+Open **App Store → ⋮ → Community App Stores** on your Umbrel. Paste this URL and select **Add**.
 
 ```text
 https://github.com/blockdyor/blockdyor-umbrel-community-app-store
 ```
 
----
-
-## Apps
-
-| | App | Version | Category | Web UI | Highlights |
-| :-: | --- | --- | --- | :-: | --- |
-| <a href="#bassin"><img src="blockdyor-bassin/icon.svg" width="44" height="44" alt="Bassin"></a> | [**Bassin**](#bassin)<br><sub>`blockdyor-bassin`</sub> | `2.1.18` | Bitcoin | `5009` | 0%-fee solo Bitcoin mining pool (CKPool) with Stratum V1 (`3456`), opt-in Noise-encrypted Stratum V2 (`3457`), IPC mining, live Settings, and dashboard widgets. |
-| <a href="#bitcoin-roots"><img src="blockdyor-bitcoin-roots/icon.svg" width="44" height="44" alt="Bitcoin Roots"></a> | [**Bitcoin Roots**](#bitcoin-roots)<br><sub>`blockdyor-bitcoin-roots`</sub> | `32.1.0-roots.4-blockdyor.16` | Bitcoin | `2111` | Bitcoin Roots (`v32.1-roots.4`) full node with watch-only Wallet &amp; PSBT v0/v2 UR QR builder, built-in Electrum server (`50003` / `.onion:50001`), Relay &amp; Mining Policy UI, persistent Tor &amp; I2P, standard Bitcoin ports (`8333`/`8332`), and `implements: bitcoin, electrs` for CLN / Bassin / LND / Mempool. |
-
----
-
-## Bassin
-
-<table>
-  <tr>
-    <td width="96" align="center" valign="middle">
-      <img src="blockdyor-bassin/icon.svg" width="76" height="76" alt="Bassin">
-    </td>
-    <td>
-      <strong>Solo Bitcoin Mining Pool (CKPool)</strong> &middot; <code>blockdyor-bassin</code> &middot; <code>v2.1.18</code><br>
-      0% pool fee solo mining pool for umbrelOS with simultaneous Stratum V1 &amp; opt-in Noise-encrypted Stratum V2, Bitcoin Core/Roots IPC mining (with RPC/ZMQ fallback), hardened Settings editor, and three Umbrel widgets.<br>
-      <sub>
-        <a href="blockdyor-bassin/umbrel-app.yml">Manifest</a> &middot;
-        <a href="blockdyor-bassin/docker-compose.yml">Compose</a> &middot;
-        <a href="https://github.com/blockdyor/bassin">Docs &amp; Source</a> &middot;
-        <a href="https://github.com/blockdyor/bassin/blob/main/docs/FAQ.md">FAQ</a> &middot;
-        <a href="https://github.com/blockdyor/bassin/issues">Issues</a>
-      </sub>
-    </td>
-  </tr>
-</table>
-
-### Install & connect a miner
-
-1. Run a fully synchronized Bitcoin node on Umbrel (**Bitcoin Core**, **Bitcoin Knots**, or **Bitcoin Roots**) and leave it running.
-2. Install **Bassin** from this store, open the dashboard (web port `5009`), and select **Connect &rarr; Stratum** (V1), **Connect &rarr; Stratum V2**, or **Connect &rarr; Worker Setup**.
-3. Point your miner to your Umbrel:
-
-| Setting | Stratum V1 *(default)* | Stratum V2 *(opt-in, Noise-encrypted)* |
-| --- | --- | --- |
-| **Pool URL** | `stratum+tcp://<your-Umbrel-address>:3456` | `stratum2+tcp://<your-Umbrel-address>:3457/<authority-pubkey>` |
-| **Username / Identity** | `<your-bitcoin-address>.<worker-name>` | `<your-bitcoin-address>.<worker-name>` |
-| **Password** | `x` | *(unused)* |
-| **Extra port** | — | `3458` *(optional Job Declaration with IPC Mining Interface)* |
-
-> Enable Stratum V2 anytime in **Settings &rarr; Stratum V2** (Stratum V1 stays active on `3456`). Copy the authority public key or scan the QR code from **Connect &rarr; Stratum V2**.
-
-<details>
-<summary><strong>Updating, switching from the official store, and backups</strong></summary>
-
-- **Updates:** Update from the same store you installed Bassin from. An existing `data/config/ckpool.conf` is preserved on update rather than overwritten from the template. If an earlier first setup left a partial file, follow the [private backup and recovery instructions](https://github.com/blockdyor/bassin/blob/main/docs/getting-started.md#interrupted-first-setup).
-- **Official vs. Community store:** The [official Umbrel listing](https://apps.umbrel.com/app/bassin) installs a separate app (`bassin`, web port `5008`) with its own data directory. Both apps bind host Stratum ports (`3456`, plus `3457`/`3458` for Stratum V2) — stop one pool before starting the other.
-- **Backups:** Before switching or uninstalling, stop the app and back up `data/config/ckpool.conf`, `data/sv2/` (private Stratum V2 Noise keys), and stats under `data/www/pool/` and `data/www/users/`. Keep backups private and outside `data/www` (which the dashboard serves). See the [installation and migration guide](https://github.com/blockdyor/bassin/blob/main/docs/getting-started.md).
-- **Security:** Report vulnerabilities privately via the [security policy](https://github.com/blockdyor/bassin/blob/main/SECURITY.md); never post RPC credentials.
-
-</details>
-
----
+- **New installation** — Choose an app from the blockdyor store. If you want both, install Bitcoin Roots first and let it synchronize.
+- **Existing installation** — Open the app listing in the same store and choose **Update**. Keep the existing app and its data in place.
+- **Coming from Core or Knots** — Read the [migration guide](MIGRATION.md) before installing. Core and Roots share ports, so stop Core first.
 
 ## Bitcoin Roots
 
-<table>
-  <tr>
-    <td width="96" align="center" valign="middle">
-      <img src="blockdyor-bitcoin-roots/icon.svg" width="76" height="76" alt="Bitcoin Roots">
-    </td>
-    <td>
-      <strong>Personal Bitcoin Roots Node</strong> &middot; <code>blockdyor-bitcoin-roots</code> &middot; <code>v32.1.0-roots.4-blockdyor.16</code><br>
-      Full node powered by <a href="https://plan-b.foundation/bitcoin-roots">Bitcoin Roots</a> (<code>v32.1-roots.4</code>) with an opt-in built-in Electrum server (with live index sync bar, DB size, and QR connect card), Plan-B dark interface, dedicated <strong>Relay &amp; Mining Policy</strong> settings tab, persistent Tor &amp; I2P services, dashboard widgets, and native Umbrel Bitcoin + Electrum provider support.<br>
-      <sub>
-        <a href="blockdyor-bitcoin-roots/umbrel-app.yml">Manifest</a> &middot;
-        <a href="blockdyor-bitcoin-roots/docker-compose.yml">Compose</a> &middot;
-        <a href="blockdyor-bitcoin-roots/exports.sh">Exports</a> &middot;
-        <a href="https://github.com/tiero/umbrel-bitcoin-roots">Upstream App</a> &middot;
-        <a href="https://github.com/blockdyor/umbrel-bitcoin-roots">Image Build Repo</a> &middot;
-        <a href="https://github.com/LuganoPlanB/bitcoin-roots">Bitcoin Roots Core</a>
-      </sub>
-    </td>
-  </tr>
-</table>
+<img src="blockdyor-bitcoin-roots/icon.svg" align="right" width="72" alt="Bitcoin Roots">
 
-### Key features
+`blockdyor-bitcoin-roots` · [User guide](https://github.com/blockdyor/umbrel-bitcoin-roots#watch-only-wallet) · [Releases](https://github.com/blockdyor/umbrel-bitcoin-roots/releases) · [Report an issue](https://github.com/blockdyor/umbrel-bitcoin-roots/issues)
 
-- **Full Relay & Mining Policy UI:** Configure `datacarrier`, `datacarriersize`, `datacarriercost`, `datacarrierfullcount`, `rejecttokens`, `rejectparasites`, `permitbaremultisig`, `permitbarepubkey`, `permitbareanchor`, `permitephemeral`, `mempoolreplacement`, `mempooltruc`, `spkreuse`, `maxscriptsize`, `bytespersigopstrict`, `dustdynamic`, `blockmaxsize`, `blockmaxweight`, `blockreservedweight`, and `blockprioritysize` directly in **Settings &rarr; Relay &amp; Mining Policy**.
-- **Native Umbrel Bitcoin Provider (`implements: bitcoin`):** Select **Bitcoin Roots** as the Bitcoin backend for **Core Lightning**, **Bassin** (including **IPC Mining Interface**), **LND**, **Electrs**, and other Bitcoin-dependent Umbrel apps.
-- **Persistent Tor & I2P:** Dedicated unprivileged Tor and I2P sidecars with persistent P2P and RPC `.onion` addresses displayed automatically in **Connect**.
-- **External Storage & Smart Backups:** Declares `storage.dataRoot: data` for umbrelOS storage relocation and excludes `blocks`, `chainstate`, and `indexes` from backups.
+Bitcoin Roots runs a full node with persistent Tor and I2P services. **Home** shows peers, recent blocks and synchronization progress. **Connect** provides the addresses for your own node.
+
+**New in .18** — The watch-only wallet separates pending funds from confirmed balances and shows confirmations alongside each transaction. If the dashboard loses contact with the backend, it shows **Status unavailable**. **Not running** means the backend confirmed the node stopped.
+
+<p align="center">
+  <img src="blockdyor-bitcoin-roots/gallery_2.png" width="820" alt="Watch-only wallet with a confirmed balance, pending funds and recent payments shown using sample data">
+</p>
+
+### Connect apps to your node
+
+Choose **Bitcoin Roots** in the other app’s **Connections** or **Dependencies** settings. Umbrel supplies the Bitcoin connection details through [exports.sh](blockdyor-bitcoin-roots/exports.sh).
+
+| You want to use | What to do |
+| --- | --- |
+| Core Lightning or LND | Select Roots as the Bitcoin provider. Compare the Lightning app’s block height with Home. |
+| DATUM Gateway | Select Roots for RPC. To notify DATUM immediately when blocks arrive, enable **DATUM Block Notifications** in **Settings → Interfaces**. |
+| Bassin | Use RPC and ZMQ for standard mining. Enable **IPC Mining Interface** under **Settings → Interfaces** for clients that require IPC. |
+| An Electrum wallet | On an unpruned node, enable **Built-in Electrum Server** under **Settings → Interfaces**. Wait for the indexes, then use **Connect → Electrum**. |
 
 <details>
-<summary><strong>Migrate from Bitcoin Core or Bitcoin Knots (no re-sync, no uninstall required first)</strong></summary>
+<summary><strong>Node settings, storage and package files</strong></summary>
 
-> See the full illustrated step-by-step guide with screenshots and router port forwarding in **[MIGRATION.md](MIGRATION.md)**.
-
-Bitcoin Roots uses standard Bitcoin ports (`8333` P2P, `8332` RPC) for full DNS-seed peer discovery and a dedicated Web UI port (`2111`). If migrating from **Bitcoin Core** (`8333`/`8332`), stop Bitcoin Core before installing Bitcoin Roots (you do **not** need to uninstall it). **Bitcoin Knots** uses `9333`/`9332` and does not collide. You can move your existing blockchain files and switch your apps before ever uninstalling your old node:
-
-1. **Stop Bitcoin Core first** if you are migrating from `bitcoin` (skip this before install if migrating from Bitcoin Knots), then **install Bitcoin Roots** from this store.
-2. **Stop both nodes** from the Umbrel UI (or via SSH: `umbreld client apps.stop.mutate --appId bitcoin` and `--appId blockdyor-bitcoin-roots`; use `bitcoin-knots` if migrating from Knots).
-3. **Move the blockchain data** via SSH on your Umbrel (same-filesystem `mv` is instant and avoids doubling disk usage; do **not** move `bitcoin.conf` or `settings.json`):
-   ```bash
-   # Set SRC to "bitcoin" (Bitcoin Core) or "bitcoin-knots" (Bitcoin Knots)
-   SRC=bitcoin
-   SRC_DIR="$HOME/umbrel/app-data/$SRC/data/bitcoin"
-   DST_DIR="$HOME/umbrel/app-data/blockdyor-bitcoin-roots/data/bitcoin"
-
-   # Remove any empty initial folders created on first boot of Bitcoin Roots
-   rm -rf "$DST_DIR/blocks" "$DST_DIR/chainstate" "$DST_DIR/indexes"
-
-   # Move blocks (including blocks/xor.dat), chainstate, and indexes
-   mv "$SRC_DIR/blocks" "$SRC_DIR/chainstate" "$DST_DIR/"
-   [ -d "$SRC_DIR/indexes" ] && mv "$SRC_DIR/indexes" "$DST_DIR/"
-   ```
-   *(If you moved your node data to external storage in umbrelOS, replace `$HOME/umbrel/app-data/<app>/data` with that app's external data root.)*
-4. **Start Bitcoin Roots** and wait for it to show **Synchronized 100%** on port `2111`.
-5. **Switch dependent apps** (**Core Lightning**, **Bassin**, **LND**, **Electrs**, etc.) in Umbrel **App Settings &rarr; Dependencies** to **Bitcoin Roots** and verify they connect cleanly.
-6. **Uninstall the old node** (`bitcoin` or `bitcoin-knots`) once you have verified everything works.
-7. **Backups:** Back up `data/tor/` along with your app configuration to preserve your `.onion` P2P and RPC identities.
+- **Settings → Relay &amp; Mining** covers data carriers, replacement policy, script limits, dust and block templates. See the [settings reference](https://github.com/blockdyor/umbrel-bitcoin-roots/blob/master/libs/settings/settings.meta.ts) for defaults.
+- Umbrel can relocate the app’s `data` directory. The manifest excludes `blocks`, `chainstate` and `indexes` from backups. Keep private backups of wallet records, configuration and `data/tor/` for persistent onion identities.
+- [Manifest](blockdyor-bitcoin-roots/umbrel-app.yml) · [Compose](blockdyor-bitcoin-roots/docker-compose.yml) · [Image source](https://github.com/blockdyor/umbrel-bitcoin-roots) · [Upstream app](https://github.com/LuganoPlanB/umbrel-bitcoin-roots) · [Bitcoin Roots node](https://github.com/LuganoPlanB/bitcoin-roots)
 
 </details>
 
----
+## Bassin
+
+<img src="blockdyor-bassin/icon.svg" align="right" width="72" alt="Bassin">
+
+`blockdyor-bassin` · [Setup guide](https://github.com/blockdyor/bassin/blob/main/docs/getting-started.md) · [FAQ](https://github.com/blockdyor/bassin/blob/main/docs/FAQ.md) · [Report an issue](https://github.com/blockdyor/bassin/issues)
+
+Bassin runs a solo mining pool with no pool fee. Shares measure your miners’ work. They do not generate regular payouts.
+
+### Install & connect a miner
+
+1. Keep a synchronized Bitcoin node running on Umbrel. Choose Bitcoin Roots, Bitcoin Core or Bitcoin Knots as the provider.
+2. Install **Bassin** and open **Connect → Worker Setup**. Use **Stratum** for V1 or **Stratum V2** for compatible miners.
+3. Enter the pool URL and your own receiving address in the miner settings. Check the worker on the Bassin dashboard.
+
+| Setting | Stratum V1 (default) | Stratum V2 (opt-in) |
+| --- | --- | --- |
+| Pool URL | `stratum+tcp://<umbrel-address>:3456` | `stratum2+tcp://<umbrel-address>:3457/<authority-pubkey>` |
+| Username or identity | `<bitcoin-address>.<worker-name>` | `<bitcoin-address>.<worker-name>` |
+| Password | `x` | Unused |
+
+Enable Noise-encrypted V2 in **Settings → Stratum V2**. Copy the authority public key or scan the QR code in **Connect → Stratum V2**. V1 stays active. Optional Job Declaration uses port `3458` and requires IPC.
+
+<details>
+<summary><strong>Updates, backups and switching stores</strong></summary>
+
+The [official Umbrel listing](https://apps.umbrel.com/app/bassin) installs `bassin` on port `5008` with its own data. Both packages use the same Stratum ports. Stop the old pool before starting the new one.
+
+Before switching or uninstalling, stop the app and back up the following files privately, outside the web-served `data/www/` directory.
+
+| Path | Contents |
+| --- | --- |
+| `data/config/ckpool.conf` | Pool configuration, preserved across updates |
+| `data/sv2/` | Private Stratum V2 Noise keys |
+| `data/www/pool/` and `data/www/users/` | Pool and worker statistics |
+
+See [interrupted first setup](https://github.com/blockdyor/bassin/blob/main/docs/getting-started.md#interrupted-first-setup) for a partial configuration file. Use the [private security reporting process](https://github.com/blockdyor/bassin/blob/main/SECURITY.md) for sensitive issues.
+
+[Manifest](blockdyor-bassin/umbrel-app.yml) · [Compose](blockdyor-bassin/docker-compose.yml) · [Source](https://github.com/blockdyor/bassin)
+
+</details>
 
 ## Ports & Network
 
-| App | App ID | Web UI | Published Host Ports | Internal Static IPs |
-| --- | --- | :-: | --- | --- |
-| **Bassin** | `blockdyor-bassin` | `5009` | `3456` (Stratum V1), `3457` (Stratum V2), `3458` (SV2 JD) | Dynamic (`app_proxy`) |
-| **Bitcoin Roots** | `blockdyor-bitcoin-roots` | `2111` | `8333` (P2P), `8332` (RPC), `50003` (Electrum) | `10.21.120.8` (node), `.9` (Tor), `.10` (I2P) |
+| App | Host ports | Umbrel network |
+| --- | --- | --- |
+| Bitcoin Roots | `2111` UI · `8333` P2P · `8332` RPC · `50003` Electrum | Node `10.21.120.8` · Tor `10.21.120.9` · I2P `10.21.120.10` |
+| Bassin | `5009` UI · `3456` V1 · `3457` V2 · `3458` Job Declaration | Dynamic addresses |
 
----
+Keep [RPC](https://github.com/bitcoin/bitcoin/blob/master/doc/JSON-RPC-interface.md) private. Only forward TCP `8333` if you want inbound Bitcoin peers over clearnet.
 
 ## FAQ
 
-**Can I connect Core Lightning or Bassin directly to Bitcoin Roots?**
-Yes. `blockdyor-bitcoin-roots` declares `implements: [bitcoin]` and exports the full `APP_BITCOIN_*` contract (including ZMQ and IPC). Pick **Bitcoin Roots** as the Bitcoin node dependency when installing or configuring Core Lightning, Bassin, LND, or Electrs.
+**Can I keep my old node installed?**
 
-**Can Bitcoin Roots run alongside Bitcoin Core and Bitcoin Knots?**
-Bitcoin Roots uses standard Bitcoin host ports (`8333` P2P, `8332` RPC) with its own Web UI port (`2111`) and internal IPs (`10.21.120.8–10`). It runs side-by-side with **Bitcoin Knots** (`9333`/`9332`) with zero conflicts. With **Bitcoin Core** (`8333`/`8332`), both can stay installed on the same Umbrel, but only one can run at a time — stop Bitcoin Core before installing or starting Bitcoin Roots, move your chain data, switch dependent apps, and uninstall Bitcoin Core only after confirming everything works.
+Yes. Bitcoin Core must be stopped while Roots runs. Knots uses `9333` and `9332`. Keep each node’s data separate and follow the [migration guide](MIGRATION.md) to switch providers.
 
-**Are container images verified and multi-architecture?**
-Yes. Both **Bassin** and **Bitcoin Roots** pin every container image by `@sha256` multi-architecture manifest digest (`linux/amd64` + `linux/arm64`) built and integration-tested in GitHub Actions.
+**Do I need to move my blockchain to install .18?**
 
-**How do I run the local packaging tests?**
-```bash
+Existing Bitcoin Roots users can update in place. The migration guide is for people switching from a different Bitcoin app.
+
+**Which images run on my device?**
+
+The Compose files pin images by SHA-256 digest. The [integration tests](.github/workflows/ci.yml) and [AMD64 and ARM64 stress tests](.github/workflows/pi5-stress-test.yml) exercise the packages on GitHub Actions.
+
+**How can I check packaging locally?**
+
+Run these from the repository root with the tools listed in [CI](.github/workflows/ci.yml).
+
+```sh
 python3 tests/bassin-packaging.py
 python3 tests/bitcoin-roots-packaging.py
 ```
 
----
-
-## Star History
+<details>
+<summary>Star History</summary>
 
 <a href="https://www.star-history.com/blockdyor/blockdyor-umbrel-community-app-store#history">
  <picture>
@@ -208,3 +165,5 @@ python3 tests/bitcoin-roots-packaging.py
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=blockdyor/blockdyor-umbrel-community-app-store&type=Date" />
  </picture>
 </a>
+
+</details>
