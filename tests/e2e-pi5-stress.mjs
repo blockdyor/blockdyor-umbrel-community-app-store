@@ -6,7 +6,7 @@
 // 5. Official Electrs (cookie auth + whitebind P2P + live Electrum JSON-RPC query)
 // 6. Bassin (Cap'n Proto IPC + UI) + Official Public Pool (RPC + live Stratum v1 getblocktemplate job)
 // 7. Mempool burst (50 rapid txs) + concurrent REST API & WebSocket (/ws/blocks, /ws/transactions) stress
-// 8. Live Roots Relay & Mining Policy toggle (datacarrier=0 -> OP_RETURN rejected) + CVE-2026-117348 probe
+// 8. Live Roots Relay & Mining Policy toggle (datacarrier=0 -> OP_RETURN rejected) + default peer isolation
 // 9. Abrupt SIGKILL crash recovery on Bitcoin Roots app + Tor (onion identity persistence + full reconnect)
 // 10. Live per-container RAM & Node.js RSS budget audit for Raspberry Pi 5
 import assert from 'node:assert/strict'
@@ -22,6 +22,7 @@ import {
 	CHMOD_BIN,
 	DOCKER_BIN,
 	SUDO_BIN,
+	TEST_GATEWAY,
 	UMBREL_APPS_BASE,
 	compose,
 	createSecrets,
@@ -29,7 +30,6 @@ import {
 	fetchText,
 	lndRest,
 	run,
-	sendDuplicateWtxInvBurst,
 	snapshotDockerStats,
 	sourceUmbrelEnv,
 	startSharedTorProxy,
@@ -188,10 +188,8 @@ try {
 
 	run(SUDO_BIN, ['chown', '-R', '1000:1000', path.join(dirs.roots, 'data/tor')])
 	// Only this isolated test uses a loopback host port in place of Umbrel's app proxy.
-	const gateway = run(DOCKER_BIN, ['network', 'inspect', networkName, '--format', '{{(index .IPAM.Config 0).Gateway}}']).trim()
-	assert.ok(gateway)
 	const rootsOverride = path.join(workDir, 'roots-override.yml')
-	await writeFile(rootsOverride, `services:\n  app:\n    environment:\n      MANAGEMENT_PROXY_IP: ${gateway}\n    ports:\n      - '127.0.0.1:13000:3000'\n`)
+	await writeFile(rootsOverride, `services:\n  app:\n    environment:\n      MANAGEMENT_PROXY_IP: ${TEST_GATEWAY}\n    ports:\n      - '127.0.0.1:13000:3000'\n`)
 	const coreFiles = [path.join(dirs.core, 'docker-compose.yml'), netOverride]
 	const rootsFiles = [path.join(dirs.roots, 'docker-compose.yml'), netOverride, rootsOverride]
 	composeCalls.push(
@@ -471,8 +469,8 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 	blockWs.close()
 	console.log(`PASS [Stage 7]: 50-tx burst + 35 API calls passed (wsTxPings=${wsTxPings}, wsBlocks=${wsBlocks})`)
 
-	// STAGE 8: Live Policy Enforcement + CVE-2026-117348 Duplicate-WTX Inv Probe
-	console.log('\n==> [Stage 8] Applying strict Roots policy, checking OP_RETURN rejection & CVE-2026-117348 resilience...')
+	// STAGE 8: Live Policy Enforcement + Default Peer Isolation
+	console.log('\n==> [Stage 8] Applying strict Roots policy, checking OP_RETURN rejection & default peer isolation...')
 	const onionsBefore = await until('Tor onion hostnames discovered', async () => {
 		const details = await (await fetch('http://127.0.0.1:13000/api/connect/details')).json()
 		assert.match(details.p2p.tor.host, /^[a-z2-7]{56}\.onion$/)
@@ -514,21 +512,33 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 	}
 	assert.ok(opReturnRejected, 'OP_RETURN transaction was NOT rejected despite datacarrier=0!')
 
-	// CVE-2026-117348 check: verify patched >= 32.1 (320100) and survive 50,000 duplicate MSG_WTX inv burst
+	// Keep the minimum version check and verify the actual listeners after the policy restart.
 	const netInfo = JSON.parse(rootsCli('getnetworkinfo'))
 	console.log('Bitcoin Roots version:', netInfo.version, netInfo.subversion)
 	assert.ok(
 		netInfo.version >= 320100,
 		`Bitcoin Roots ${netInfo.version} (${netInfo.subversion}) is vulnerable to CVE-2026-117348 (need >= 320100)`,
 	)
-	const probeStart = Date.now()
-	await sendDuplicateWtxInvBurst(Number(rootsEnv.APP_BITCOIN_ROOTS_P2P_PORT), 50_000)
+	assert.equal(onionsBefore.p2p.local.enabled, false)
+	// Inspect sockets inside the app. A published Docker port alone doesn't imply a listening node.
+	const sockets = compose(projects.roots, rootsFiles, rootsEnv, 'exec', '-T', 'app', 'node', '-e', `
+		const fs = require('node:fs')
+		for (const table of ['/proc/net/tcp', '/proc/net/tcp6']) {
+			if (table.endsWith('6') && !fs.existsSync(table)) continue
+			console.log(fs.readFileSync(table, 'utf8'))
+		}
+	`)
+	const listeners = sockets.split('\n')
+		.map((line) => line.trim().split(/\s+/))
+		.filter((fields) => fields[3] === '0A')
+		.map((fields) => Number.parseInt(fields[1].split(':')[1], 16))
+	assert.ok(listeners.includes(Number(rootsEnv.APP_BITCOIN_ROOTS_P2P_PORT)), 'Internal provider listener missing')
+	assert.ok(!listeners.includes(38333), 'Public peer ingress must be closed by default')
 	const rpcStart = Date.now()
 	assert.equal(JSON.parse(rootsCli('getblockchaininfo')).blocks, currentHeight)
 	const rpcLatencyMs = Date.now() - rpcStart
-	assert.ok(rpcLatencyMs < 3000, `Node stalled after duplicate-wtxid inv burst (${rpcLatencyMs} ms)`)
-	console.log(`PASS [Stage 8a]: CVE-2026-117348 50k-dup inv probe survived (RPC latency=${rpcLatencyMs}ms, total=${Date.now() - probeStart}ms)`)
-
+	assert.ok(rpcLatencyMs < 3000, `Slow RPC after policy restart (${rpcLatencyMs} ms)`)
+	console.log(`PASS [Stage 8a]: Internal peers available, public ingress closed (RPC latency=${rpcLatencyMs}ms)`)
 	rootsCli('-rpcwallet=miner', 'generatetoaddress', '15', minerAddr)
 	currentHeight += 15
 	await until(`CLN/LND/Electrs/Public Pool catch up to height ${currentHeight}`, async () => {

@@ -15,6 +15,7 @@ export const CHMOD_BIN = '/bin/chmod'
 
 export const SUBNET_PREFIX = process.env.E2E_SUBNET_PREFIX ?? ['10', '21'].join('.')
 export const UMBREL_SUBNET = `${SUBNET_PREFIX}.0.0/16`
+export const TEST_GATEWAY = `${SUBNET_PREFIX}.0.1`
 export const NETWORK_IP = `${SUBNET_PREFIX}.0.0`
 export const TOR_PROXY_IP = process.env.E2E_TOR_PROXY_IP ?? `${SUBNET_PREFIX}.21.11`
 export const TOR_PROXY_PORT = '9050'
@@ -55,7 +56,7 @@ export async function startSharedTorProxy({workDir, networkName, torContainer, t
 	const torDataDir = path.join(workDir, 'tor-data')
 	await mkdir(torDataDir, {recursive: true, mode: 0o777})
 	run(CHMOD_BIN, ['777', torDataDir])
-	run(DOCKER_BIN, ['network', 'create', `--subnet=${UMBREL_SUBNET}`, networkName])
+	run(DOCKER_BIN, ['network', 'create', `--subnet=${UMBREL_SUBNET}`, `--gateway=${TEST_GATEWAY}`, networkName])
 
 	const torHash = run(DOCKER_BIN, [
 		'run',
