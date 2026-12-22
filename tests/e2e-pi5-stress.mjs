@@ -474,7 +474,10 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 	const onionsBefore = await until('Tor onion hostnames discovered', async () => {
 		const details = await (await fetch('http://127.0.0.1:13000/api/connect/details')).json()
 		assert.match(details.p2p.tor.host, /^[a-z2-7]{56}\.onion$/)
-		for (const endpoint of Object.values(details.rpc)) assert.deepEqual(Object.keys(endpoint).sort(), ['host', 'port'])
+		assert.deepEqual(new Set(Object.keys(details.rpc)), new Set(['local', 'tor']))
+		for (const endpoint of Object.values(details.rpc)) {
+			assert.deepEqual(new Set(Object.keys(endpoint)), new Set(['host', 'port']))
+		}
 		assert.match(details.rpc.tor.host, /^[a-z2-7]{56}\.onion$/)
 		return details
 	})
