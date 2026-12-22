@@ -159,8 +159,39 @@ try {
 		exportsChain: [rootsExport],
 	})
 
+	// Derive dependent environments before the UID 1000 node rewrites settings with mode 0600.
+	// The CI runner can have a different UID. Keep the node's private files private.
+	const clnEnv = sourceUmbrelEnv({
+		...envArgs,
+		callerApp: 'core-lightning',
+		appDir: dirs.cln,
+		exportsChain: [rootsExport, {id: 'core-lightning', dir: dirs.cln, dataRoot: dataRoots['core-lightning'], file: path.join(dirs.cln, 'exports.sh')}],
+	})
+	const lndEnv = sourceUmbrelEnv({
+		...envArgs,
+		callerApp: 'lightning',
+		appDir: dirs.lnd,
+		exportsChain: [rootsExport, {id: 'lightning', dir: dirs.lnd, dataRoot: dataRoots.lightning, file: path.join(dirs.lnd, 'exports.sh')}],
+	})
+	const electrsEnv = sourceUmbrelEnv({
+		...envArgs,
+		callerApp: 'electrs',
+		appDir: dirs.electrs,
+		exportsChain: [rootsExport, {id: 'electrs', dir: dirs.electrs, dataRoot: dataRoots.electrs, file: path.join(dirs.electrs, 'exports.sh')}],
+	})
+	const bassinEnv = sourceUmbrelEnv({...envArgs, callerApp: 'blockdyor-bassin', appDir: dirs.bassin, exportsChain: [rootsExport]})
+	const publicPoolEnv = sourceUmbrelEnv({...envArgs, callerApp: 'public-pool', appDir: dirs.publicPool, exportsChain: [rootsExport]})
+	for (const env of [clnEnv, lndEnv, bassinEnv, publicPoolEnv]) {
+		assert.equal(env.APP_BITCOIN_NETWORK, 'regtest')
+		assert.equal(env.APP_BITCOIN_IPC_ENABLED, 'true')
+	}
+
+	run(SUDO_BIN, ['chown', '-R', '1000:1000', path.join(dirs.roots, 'data/tor')])
+	// Only this isolated test uses a loopback host port in place of Umbrel's app proxy.
+	const gateway = run(DOCKER_BIN, ['network', 'inspect', networkName, '--format', '{{(index .IPAM.Config 0).Gateway}}']).trim()
+	assert.ok(gateway)
 	const rootsOverride = path.join(workDir, 'roots-override.yml')
-	await writeFile(rootsOverride, `services:\n  app:\n    ports:\n      - '127.0.0.1:13000:3000'\n`)
+	await writeFile(rootsOverride, `services:\n  app:\n    environment:\n      MANAGEMENT_PROXY_IP: ${gateway}\n    ports:\n      - '127.0.0.1:13000:3000'\n`)
 	const coreFiles = [path.join(dirs.core, 'docker-compose.yml'), netOverride]
 	const rootsFiles = [path.join(dirs.roots, 'docker-compose.yml'), netOverride, rootsOverride]
 	composeCalls.push(
@@ -223,18 +254,6 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 
 	// STAGE 3: Core Lightning + LND
 	console.log('\n==> [Stage 3] Starting official Core Lightning and official LND...')
-	const clnEnv = sourceUmbrelEnv({
-		...envArgs,
-		callerApp: 'core-lightning',
-		appDir: dirs.cln,
-		exportsChain: [rootsExport, {id: 'core-lightning', dir: dirs.cln, dataRoot: dataRoots['core-lightning'], file: path.join(dirs.cln, 'exports.sh')}],
-	})
-	const lndEnv = sourceUmbrelEnv({
-		...envArgs,
-		callerApp: 'lightning',
-		appDir: dirs.lnd,
-		exportsChain: [rootsExport, {id: 'lightning', dir: dirs.lnd, dataRoot: dataRoots.lightning, file: path.join(dirs.lnd, 'exports.sh')}],
-	})
 	const lndOverride = path.join(workDir, 'lnd-override.yml')
 	await writeFile(lndOverride, `services:\n  lnd:\n    ports: !override\n      - '127.0.0.1:18081:8080'\n`)
 	const clnFiles = [path.join(dirs.cln, 'docker-compose.yml'), netOverride]
@@ -342,12 +361,6 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 
 	// STAGE 5: Official Electrs
 	console.log('\n==> [Stage 5] Starting official Electrs wired to Bitcoin Roots...')
-	const electrsEnv = sourceUmbrelEnv({
-		...envArgs,
-		callerApp: 'electrs',
-		appDir: dirs.electrs,
-		exportsChain: [rootsExport, {id: 'electrs', dir: dirs.electrs, dataRoot: dataRoots.electrs, file: path.join(dirs.electrs, 'exports.sh')}],
-	})
 	const electrsOverride = path.join(workDir, 'electrs-override.yml')
 	await writeFile(electrsOverride, `services:\n  electrs:\n    ports: !override\n      - '127.0.0.1:15001:50001'\n`)
 	const electrsFiles = [path.join(dirs.electrs, 'docker-compose.yml'), netOverride, electrsOverride]
@@ -364,8 +377,6 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 
 	// STAGE 6: Bassin + Public Pool
 	console.log('\n==> [Stage 6] Starting Bassin (IPC + UI) and Public Pool (RPC + Stratum v1)...')
-	const bassinEnv = sourceUmbrelEnv({...envArgs, callerApp: 'blockdyor-bassin', appDir: dirs.bassin, exportsChain: [rootsExport]})
-	const publicPoolEnv = sourceUmbrelEnv({...envArgs, callerApp: 'public-pool', appDir: dirs.publicPool, exportsChain: [rootsExport]})
 	const bassinOverride = path.join(workDir, 'bassin-override.yml')
 	await writeFile(bassinOverride, `services:\n  ui:\n    ports:\n      - '127.0.0.1:18080:8080'\n`)
 	const publicPoolOverride = path.join(workDir, 'public-pool-override.yml')
@@ -405,8 +416,9 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 	let wsBlocks = 0
 	const {token: wsToken} = await (await fetch('http://127.0.0.1:13000/api/ws/token')).json()
 	assert.ok(wsToken, 'failed to fetch /api/ws/token')
-	const txWs = new WebSocket(`ws://127.0.0.1:13000/api/ws/transactions?token=${encodeURIComponent(wsToken)}`)
-	const blockWs = new WebSocket(`ws://127.0.0.1:13000/api/ws/blocks?token=${encodeURIComponent(wsToken)}`)
+	const wsOptions = {headers: {Origin: 'http://127.0.0.1:13000'}}
+	const txWs = new WebSocket(`ws://127.0.0.1:13000/api/ws/transactions?token=${encodeURIComponent(wsToken)}`, wsOptions)
+	const blockWs = new WebSocket(`ws://127.0.0.1:13000/api/ws/blocks?token=${encodeURIComponent(wsToken)}`, wsOptions)
 	await Promise.all([
 		new Promise((resolve, reject) => {
 			txWs.addEventListener('open', resolve, {once: true})
@@ -464,13 +476,14 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 	const onionsBefore = await until('Tor onion hostnames discovered', async () => {
 		const details = await (await fetch('http://127.0.0.1:13000/api/connect/details')).json()
 		assert.match(details.p2p.tor.host, /^[a-z2-7]{56}\.onion$/)
+		for (const endpoint of Object.values(details.rpc)) assert.deepEqual(Object.keys(endpoint).sort(), ['host', 'port'])
 		assert.match(details.rpc.tor.host, /^[a-z2-7]{56}\.onion$/)
 		return details
 	})
 
 	const patchRes = await fetch('http://127.0.0.1:13000/api/config/settings', {
 		method: 'PATCH',
-		headers: {'Content-Type': 'application/json'},
+		headers: {'Content-Type': 'application/json', 'X-Roots-Request': '1'},
 		body: JSON.stringify({
 			datacarrier: false,
 			rejecttokens: true,

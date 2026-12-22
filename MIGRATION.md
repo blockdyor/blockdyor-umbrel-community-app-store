@@ -4,7 +4,7 @@ This guide walks you through migrating an existing **umbrelOS** node from **Bitc
 
 > [!IMPORTANT]
 > **Why you don't need to uninstall Bitcoin Core or Bitcoin Knots first:**
-> `blockdyor-bitcoin-roots` uses standard Bitcoin ports (`P2P :8333`, `RPC :8332`, `Whitebind :8335`) for full DNS-seed clearnet peer discovery, with its own Web UI port (`2111`) and static IPs (`10.21.120.8-10`). If migrating from **Bitcoin Core** (`8333`/`8332`), stop Bitcoin Core **before** installing Bitcoin Roots so ports `8333`/`8332` are free (Bitcoin Knots uses `9333`/`9332` and does not collide). Uninstall your old node **only in Step 6** after verifying everything is synced and connected.
+> `blockdyor-bitcoin-roots` uses standard Bitcoin ports (`P2P :8333`, `RPC :8332`, `Whitebind :8335`) for full DNS-seed clearnet peer discovery, with its own Web UI port (`2111`) and static IPs (`10.21.120.8-11`). If migrating from **Bitcoin Core** (`8333`/`8332`), stop Bitcoin Core **before** installing Bitcoin Roots so ports `8333`/`8332` are free (Bitcoin Knots uses `9333`/`9332` and does not collide). Uninstall your old node **only in Step 6** after verifying everything is synced and connected.
 
 ---
 

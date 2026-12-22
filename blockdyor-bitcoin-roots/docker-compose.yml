@@ -2,24 +2,31 @@ version: '3.7'
 
 services:
   app_proxy:
+    networks:
+      default:
+        ipv4_address: 10.21.120.11
     environment:
       APP_HOST: ${APP_BITCOIN_ROOTS_NODE_IP}
       APP_PORT: 3000
   app:
-    image: ghcr.io/blockdyor/umbrel-bitcoin-roots:v32.1-roots.4-blockdyor.16@sha256:3bcb230935b9e5d1cc1b2521fdaf4d18bcbf13d566a9b42e103284b411a1202d
+    image: ghcr.io/blockdyor/umbrel-bitcoin-roots:v32.1-roots.4-blockdyor.17@sha256:adb11dd0851e27d8b76891763bd5b31488d0fee61bf48c025fc361d7f9a37016
     user: '1000:1000'
     restart: on-failure
     stop_grace_period: 15m30s
     ports:
-      - '${APP_BITCOIN_ROOTS_P2P_PORT}:${APP_BITCOIN_ROOTS_P2P_PORT}'
+      - '${APP_BITCOIN_ROOTS_P2P_PORT}:38333'
       - '${APP_BITCOIN_ROOTS_RPC_PORT}:${APP_BITCOIN_ROOTS_RPC_PORT}'
       - '${APP_BITCOIN_ROOTS_ELECTRUM_PORT}:${APP_BITCOIN_ROOTS_ELECTRUM_PORT}'
     depends_on:
       tor:
         condition: service_healthy
     volumes:
-      - ${APP_DATA_DIR}/data:/data
+      - ${APP_DATA_DIR}/data/bitcoin:/data/bitcoin
+      - ${APP_DATA_DIR}/data/app:/data/app
+      - ${APP_DATA_DIR}/data/tor/public:/data/tor:ro
     environment:
+      MANAGEMENT_PROXY_IP: 10.21.120.11
+      P2P_INGRESS_PORT: 38333
       APPS_SUBNET: ${NETWORK_IP:-10.21.0.0}/16
       BITCOIND_IP: ${APP_BITCOIN_ROOTS_NODE_IP}
       RPC_USER: ${APP_BITCOIN_ROOTS_RPC_USER}
@@ -68,13 +75,14 @@ services:
     restart: on-failure
     entrypoint: ['bash', '/scripts/tor-entrypoint.sh']
     environment:
+      EXPORT_ONION_HOSTNAMES: '1'
       TOR_CONTROL_PASSWORD: ${APP_BITCOIN_ROOTS_TOR_PASSWORD}
       BITCOIND_IP: ${APP_BITCOIN_ROOTS_NODE_IP}
       RPC_PORT: ${APP_BITCOIN_ROOTS_RPC_PORT}
       ELECTRUM_PORT: ${APP_BITCOIN_ROOTS_ELECTRUM_PORT}
     volumes:
       - ${APP_DATA_DIR}/hooks/tor-entrypoint.sh:/scripts/tor-entrypoint.sh:ro
-      - ${APP_DATA_DIR}/data:/data
+      - ${APP_DATA_DIR}/data/tor:/data/tor
     healthcheck:
       test: ['CMD-SHELL', 'bash -c "echo > /dev/tcp/127.0.0.1/9051"']
       interval: 5s

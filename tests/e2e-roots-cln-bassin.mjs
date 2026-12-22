@@ -130,6 +130,28 @@ networks:
 	assert.equal(rootsEnv.APP_BITCOIN_NETWORK, 'regtest')
 	assert.equal(rootsEnv.APP_BITCOIN_IPC_ENABLED, 'true')
 
+	// Derive dependent environments before the UID 1000 node rewrites settings with mode 0600.
+	// The CI runner can have a different UID. Keep the node's private files private.
+	const clnEnv = sourceUmbrelEnv({
+		...envArgs,
+		callerApp: 'core-lightning',
+		appDir: clnDir,
+		exportsChain: [rootsExport, {id: 'core-lightning', dir: clnDir, dataRoot: dataRoots['core-lightning'], file: path.join(clnDir, 'exports.sh')}],
+	})
+	const lndEnv = sourceUmbrelEnv({
+		...envArgs,
+		callerApp: 'lightning',
+		appDir: lndDir,
+		exportsChain: [rootsExport, {id: 'lightning', dir: lndDir, dataRoot: dataRoots.lightning, file: path.join(lndDir, 'exports.sh')}],
+	})
+	const bassinEnv = sourceUmbrelEnv({...envArgs, callerApp: 'blockdyor-bassin', appDir: bassinDir, exportsChain: [rootsExport]})
+	const publicPoolEnv = sourceUmbrelEnv({...envArgs, callerApp: 'public-pool', appDir: publicPoolDir, exportsChain: [rootsExport]})
+	for (const env of [clnEnv, lndEnv, bassinEnv, publicPoolEnv]) {
+		assert.equal(env.APP_BITCOIN_NETWORK, 'regtest')
+		assert.equal(env.APP_BITCOIN_IPC_ENABLED, 'true')
+	}
+
+	run(SUDO_BIN, ['chown', '-R', '1000:1000', path.join(rootsDir, 'data/tor')])
 	const rootsFiles = [path.join(rootsDir, 'docker-compose.yml'), netOverride]
 	composeCalls.push({project: rootsProject, files: rootsFiles, env: rootsEnv})
 	console.log('==> Starting blockdyor-bitcoin-roots (app + tor + i2p)...')
@@ -178,12 +200,6 @@ networks:
 	bcli('-rpcwallet=miner', 'generatetoaddress', '101', minerAddr)
 
 	// 2. Core Lightning
-	const clnEnv = sourceUmbrelEnv({
-		...envArgs,
-		callerApp: 'core-lightning',
-		appDir: clnDir,
-		exportsChain: [rootsExport, {id: 'core-lightning', dir: clnDir, dataRoot: dataRoots['core-lightning'], file: path.join(clnDir, 'exports.sh')}],
-	})
 	assert.equal(clnEnv.APP_BITCOIN_RPC_PASS, rootsEnv.APP_BITCOIN_RPC_PASS)
 	const clnFiles = [path.join(clnDir, 'docker-compose.yml'), netOverride]
 	composeCalls.push({project: clnProject, files: clnFiles, env: clnEnv})
@@ -207,12 +223,6 @@ networks:
 	console.log('PASS: Core Lightning synced & confirmed 1 BTC (height 107)')
 
 	// 3. LND
-	const lndEnv = sourceUmbrelEnv({
-		...envArgs,
-		callerApp: 'lightning',
-		appDir: lndDir,
-		exportsChain: [rootsExport, {id: 'lightning', dir: lndDir, dataRoot: dataRoots.lightning, file: path.join(lndDir, 'exports.sh')}],
-	})
 	assert.equal(lndEnv.APP_BITCOIN_RPC_PASS, rootsEnv.APP_BITCOIN_RPC_PASS)
 	const lndOverride = path.join(workDir, 'lnd-override.yml')
 	await writeFile(lndOverride, `services:\n  lnd:\n    ports: !override\n      - '127.0.0.1:18081:8080'\n`)
@@ -255,7 +265,6 @@ networks:
 	console.log('PASS: LND synced & confirmed 1 BTC (height 113)')
 
 	// 4. Bassin
-	const bassinEnv = sourceUmbrelEnv({...envArgs, callerApp: 'blockdyor-bassin', appDir: bassinDir, exportsChain: [rootsExport]})
 	const bassinOverride = path.join(workDir, 'bassin-override.yml')
 	await writeFile(bassinOverride, `services:\n  ui:\n    ports:\n      - '127.0.0.1:18080:8080'\n`)
 	const bassinFiles = [path.join(bassinDir, 'docker-compose.yml'), netOverride, bassinOverride]
@@ -272,7 +281,6 @@ networks:
 	console.log('PASS: Bassin CKPool + UI connected to Bitcoin Roots')
 
 	// 5. Public Pool
-	const publicPoolEnv = sourceUmbrelEnv({...envArgs, callerApp: 'public-pool', appDir: publicPoolDir, exportsChain: [rootsExport]})
 	const publicPoolOverride = path.join(workDir, 'public-pool-override.yml')
 	await writeFile(
 		publicPoolOverride,

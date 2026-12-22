@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: "32.1.0-roots.4-blockdyor.16"
+version: "32.1.0-roots.4-blockdyor.17"
 tagline: Run your personal Bitcoin Roots node
 icon: https://raw.githubusercontent.com/blockdyor/blockdyor-umbrel-community-app-store/master/blockdyor-bitcoin-roots/icon.png
 description: >-
@@ -39,8 +39,8 @@ description: >-
 developer: Plan-B Foundation
 website: https://plan-b.foundation/bitcoin-roots
 dependencies: []
-repo: https://github.com/tiero/umbrel-bitcoin-roots
-support: https://github.com/tiero/umbrel-bitcoin-roots/issues
+repo: https://github.com/blockdyor/umbrel-bitcoin-roots
+support: https://github.com/blockdyor/umbrel-bitcoin-roots/issues
 submitter: blockdyor
 submission: https://github.com/blockdyor/blockdyor-umbrel-community-app-store
 port: 2111
@@ -53,12 +53,11 @@ gallery:
 path: ""
 defaultPassword: ""
 releaseNotes: >-
-  Hardens bitcoind RPC connectivity for dependent Umbrel apps (such as DATUM
-  Gateway, Bassin, Core Lightning, LND, and Mempool): binds RPC to 0.0.0.0
-  with a safe 10.21.0.0/16 rpcallowip fallback (plus 127.0.0.1) so both the
-  static IP and Docker DNS hostname remain reachable, raises rpcservertimeout
-  to 60s to avoid 30s idle drops on DATUM's 40s template polls, and adds a
-  Docker healthcheck verifying bitcoind RPC and getblocktemplate once synced.
+  Incoming peer preferences now control external clearnet and Tor listeners.
+  RPC credentials require an explicit reveal. The management API accepts only
+  the app proxy and local requests, with separate access for dashboard widgets.
+  Wallet loading checks watch-only status before enabling startup persistence.
+  The node now preserves unreadable settings for recovery.
 widgets:
   - id: "stats"
     type: "four-stats"

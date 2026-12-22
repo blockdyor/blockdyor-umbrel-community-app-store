@@ -29,4 +29,19 @@ HiddenServicePort 8332 $BITCOIND_IP:$RPC_PORT
 HiddenServiceDir /data/tor/electrum
 HiddenServicePort 50001 $BITCOIND_IP:$ELECTRUM_PORT
 EOF
+# Only this subtree is mounted read-only by the app. Keep identity keys private to Tor.
+if [[ "${EXPORT_ONION_HOSTNAMES:-}" == 1 ]]; then
+	mkdir -p /data/tor/public/{p2p,rpc,electrum}
+	(
+		for kind in p2p rpc electrum; do
+			source_file="/data/tor/$kind/hostname"
+			destination="/data/tor/public/$kind/hostname"
+			while [[ ! -s "$source_file" ]]; do sleep 1; done
+			read -r hostname < "$source_file"
+			[[ "$hostname" =~ ^[a-z2-7]{56}\.onion$ ]] || exit 1
+			printf '%s\n' "$hostname" > "$destination.tmp"
+			mv "$destination.tmp" "$destination"
+		done
+	) &
+fi
 exec tor -f /tmp/roots-torrc
