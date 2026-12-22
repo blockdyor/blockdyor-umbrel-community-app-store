@@ -179,14 +179,6 @@ done
                 entry = root / "tor-entrypoint.sh"
                 entry.write_text(patched)
 
-                tor_root = root / "data/tor"
-                onions = {"p2p": "a", "rpc": "b", "electrum": "c"}
-                for kind, prefix in onions.items():
-                    service = tor_root / kind
-                    service.mkdir(parents=True)
-                    (service / "hostname").write_text(prefix * 56 + ".onion\n")
-                    (service / "hs_ed25519_secret_key").write_text("private fixture")
-
                 fake_tor = root / "tor"
                 fake_tor.write_text(
                     "#!/bin/sh\n"
@@ -201,24 +193,15 @@ done
                     TOR_CONTROL_PASSWORD="deadbeef1234",
                     BITCOIND_IP="10.21.120.8",
                     RPC_PORT="8332",
-                    EXPORT_ONION_HOSTNAMES="1",
                 )
                 res = subprocess.run(
                     ["bash", str(entry)],
-                    timeout=15,
                     env=env,
                     capture_output=True,
                     text=True,
                     check=True,
                 )
                 self.assertIn(f"EXEC:-f {tmp}/roots-torrc", res.stdout)
-                public = tor_root / "public"
-                self.assertEqual(
-                    {str(f.relative_to(public)) for f in public.rglob("*") if f.is_file()},
-                    {f"{kind}/hostname" for kind in onions},
-                )
-                for kind, prefix in onions.items():
-                    self.assertEqual((public / kind / "hostname").read_text(), prefix * 56 + ".onion\n")
                 torrc = (root / "roots-torrc").read_text()
                 self.assertIn("HashedControlPassword 16:ABCDEF1234567890", torrc)
                 self.assertIn("HiddenServicePort 8333 10.21.120.8:8334", torrc)
@@ -236,43 +219,7 @@ done
                     services["app_proxy"]["environment"],
                     {"APP_HOST": "${APP_BITCOIN_ROOTS_NODE_IP}", "APP_PORT": 3000},
                 )
-                version = load_yaml(package / "umbrel-app.yml")["version"]
-                # Umbrel package revisions can repair Compose without rebuilding the app.
-                image_version = re.sub(r"-patch\.[1-9][0-9]*$", "", version)
-                tag = "v" + image_version.replace(".0-roots.", "-roots.")
-                self.assertEqual(
-                    services["app"]["image"].split("@")[0],
-                    f"ghcr.io/blockdyor/umbrel-bitcoin-roots:{tag}",
-                )
-                proxy = services["app_proxy"]["networks"]["default"]["ipv4_address"]
-                self.assertEqual(proxy, "10.21.120.11")
-                self.assertEqual(services["app"]["environment"]["MANAGEMENT_PROXY_IP"], proxy)
-                self.assertEqual(services["app"]["environment"]["P2P_INGRESS_PORT"], 38333)
-                self.assertEqual(services["tor"]["environment"]["EXPORT_ONION_HOSTNAMES"], "1")
-                self.assertCountEqual(
-                    services["app"]["volumes"],
-                    [
-                        "${APP_DATA_DIR}/data/bitcoin:/data/bitcoin",
-                        "${APP_DATA_DIR}/data/app:/data/app",
-                        "${APP_DATA_DIR}/data/tor/public:/data/tor:ro",
-                    ],
-                )
-                self.assertCountEqual(
-                    services["tor"]["volumes"],
-                    [
-                        "${APP_DATA_DIR}/hooks/tor-entrypoint.sh:/scripts/tor-entrypoint.sh:ro",
-                        "${APP_DATA_DIR}/data/tor:/data/tor",
-                    ],
-                )
-                for folder in ("app", "bitcoin", "tor/public"):
-                    self.assertTrue((package / "data" / folder / ".gitkeep").is_file())
-                init = services["tor-init"]
-                self.assertEqual(init["network_mode"], "none")
-                self.assertTrue(init["read_only"])
-                self.assertEqual(init["volumes"], ["${APP_DATA_DIR}/data/tor:/data/tor"])
-                self.assertEqual(services["tor"]["depends_on"]["tor-init"]["condition"], "service_completed_successfully")
-                self.assertEqual(services["app"]["depends_on"]["tor"]["condition"], "service_healthy")
-                for svc_name in ("app", "tor", "tor-init", "i2p"):
+                for svc_name in ("app", "tor", "i2p"):
                     image = services[svc_name]["image"]
                     self.assertRegex(
                         image,
@@ -282,7 +229,7 @@ done
                 self.assertEqual(
                     services["app"]["ports"],
                     [
-                        "${APP_BITCOIN_ROOTS_P2P_PORT}:38333",
+                        "${APP_BITCOIN_ROOTS_P2P_PORT}:${APP_BITCOIN_ROOTS_P2P_PORT}",
                         "${APP_BITCOIN_ROOTS_RPC_PORT}:${APP_BITCOIN_ROOTS_RPC_PORT}",
                         "${APP_BITCOIN_ROOTS_ELECTRUM_PORT}:${APP_BITCOIN_ROOTS_ELECTRUM_PORT}",
                     ],

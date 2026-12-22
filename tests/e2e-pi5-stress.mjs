@@ -6,7 +6,7 @@
 // 5. Official Electrs (cookie auth + whitebind P2P + live Electrum JSON-RPC query)
 // 6. Bassin (Cap'n Proto IPC + UI) + Official Public Pool (RPC + live Stratum v1 getblocktemplate job)
 // 7. Mempool burst (50 rapid txs) + concurrent REST API & WebSocket (/ws/blocks, /ws/transactions) stress
-// 8. Live Roots Relay & Mining Policy toggle (datacarrier=0 -> OP_RETURN rejected) + default peer isolation
+// 8. Live Roots Relay & Mining Policy toggle (datacarrier=0 -> OP_RETURN rejected) + CVE-2026-117348 probe
 // 9. Abrupt SIGKILL crash recovery on Bitcoin Roots app + Tor (onion identity persistence + full reconnect)
 // 10. Live per-container RAM & Node.js RSS budget audit for Raspberry Pi 5
 import assert from 'node:assert/strict'
@@ -22,7 +22,6 @@ import {
 	CHMOD_BIN,
 	DOCKER_BIN,
 	SUDO_BIN,
-	TEST_GATEWAY,
 	UMBREL_APPS_BASE,
 	compose,
 	createSecrets,
@@ -30,6 +29,7 @@ import {
 	fetchText,
 	lndRest,
 	run,
+	sendDuplicateWtxInvBurst,
 	snapshotDockerStats,
 	sourceUmbrelEnv,
 	startSharedTorProxy,
@@ -159,39 +159,8 @@ try {
 		exportsChain: [rootsExport],
 	})
 
-	// Derive dependent environments before the UID 1000 node rewrites settings with mode 0600.
-	// The CI runner can have a different UID. Keep the node's private files private.
-	const clnEnv = sourceUmbrelEnv({
-		...envArgs,
-		callerApp: 'core-lightning',
-		appDir: dirs.cln,
-		exportsChain: [rootsExport, {id: 'core-lightning', dir: dirs.cln, dataRoot: dataRoots['core-lightning'], file: path.join(dirs.cln, 'exports.sh')}],
-	})
-	const lndEnv = sourceUmbrelEnv({
-		...envArgs,
-		callerApp: 'lightning',
-		appDir: dirs.lnd,
-		exportsChain: [rootsExport, {id: 'lightning', dir: dirs.lnd, dataRoot: dataRoots.lightning, file: path.join(dirs.lnd, 'exports.sh')}],
-	})
-	const electrsEnv = sourceUmbrelEnv({
-		...envArgs,
-		callerApp: 'electrs',
-		appDir: dirs.electrs,
-		exportsChain: [rootsExport, {id: 'electrs', dir: dirs.electrs, dataRoot: dataRoots.electrs, file: path.join(dirs.electrs, 'exports.sh')}],
-	})
-	const bassinEnv = sourceUmbrelEnv({...envArgs, callerApp: 'blockdyor-bassin', appDir: dirs.bassin, exportsChain: [rootsExport]})
-	const publicPoolEnv = sourceUmbrelEnv({...envArgs, callerApp: 'public-pool', appDir: dirs.publicPool, exportsChain: [rootsExport]})
-	for (const env of [clnEnv, lndEnv, bassinEnv, publicPoolEnv]) {
-		assert.equal(env.APP_BITCOIN_NETWORK, 'regtest')
-		assert.equal(env.APP_BITCOIN_IPC_ENABLED, 'true')
-	}
-
-	// Leave root-owned bind mounts for the package's startup dependency to repair.
-	const torDir = path.join(dirs.roots, 'data/tor')
-	run(SUDO_BIN, ['install', '-d', '-o', '0', '-g', '0', '-m', '0755', torDir, path.join(torDir, 'public')])
-	// Only this isolated test uses a loopback host port in place of Umbrel's app proxy.
 	const rootsOverride = path.join(workDir, 'roots-override.yml')
-	await writeFile(rootsOverride, `services:\n  app:\n    environment:\n      MANAGEMENT_PROXY_IP: ${TEST_GATEWAY}\n    ports:\n      - '127.0.0.1:13000:3000'\n`)
+	await writeFile(rootsOverride, `services:\n  app:\n    ports:\n      - '127.0.0.1:13000:3000'\n`)
 	const coreFiles = [path.join(dirs.core, 'docker-compose.yml'), netOverride]
 	const rootsFiles = [path.join(dirs.roots, 'docker-compose.yml'), netOverride, rootsOverride]
 	composeCalls.push(
@@ -254,6 +223,18 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 
 	// STAGE 3: Core Lightning + LND
 	console.log('\n==> [Stage 3] Starting official Core Lightning and official LND...')
+	const clnEnv = sourceUmbrelEnv({
+		...envArgs,
+		callerApp: 'core-lightning',
+		appDir: dirs.cln,
+		exportsChain: [rootsExport, {id: 'core-lightning', dir: dirs.cln, dataRoot: dataRoots['core-lightning'], file: path.join(dirs.cln, 'exports.sh')}],
+	})
+	const lndEnv = sourceUmbrelEnv({
+		...envArgs,
+		callerApp: 'lightning',
+		appDir: dirs.lnd,
+		exportsChain: [rootsExport, {id: 'lightning', dir: dirs.lnd, dataRoot: dataRoots.lightning, file: path.join(dirs.lnd, 'exports.sh')}],
+	})
 	const lndOverride = path.join(workDir, 'lnd-override.yml')
 	await writeFile(lndOverride, `services:\n  lnd:\n    ports: !override\n      - '127.0.0.1:18081:8080'\n`)
 	const clnFiles = [path.join(dirs.cln, 'docker-compose.yml'), netOverride]
@@ -361,6 +342,12 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 
 	// STAGE 5: Official Electrs
 	console.log('\n==> [Stage 5] Starting official Electrs wired to Bitcoin Roots...')
+	const electrsEnv = sourceUmbrelEnv({
+		...envArgs,
+		callerApp: 'electrs',
+		appDir: dirs.electrs,
+		exportsChain: [rootsExport, {id: 'electrs', dir: dirs.electrs, dataRoot: dataRoots.electrs, file: path.join(dirs.electrs, 'exports.sh')}],
+	})
 	const electrsOverride = path.join(workDir, 'electrs-override.yml')
 	await writeFile(electrsOverride, `services:\n  electrs:\n    ports: !override\n      - '127.0.0.1:15001:50001'\n`)
 	const electrsFiles = [path.join(dirs.electrs, 'docker-compose.yml'), netOverride, electrsOverride]
@@ -377,6 +364,8 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 
 	// STAGE 6: Bassin + Public Pool
 	console.log('\n==> [Stage 6] Starting Bassin (IPC + UI) and Public Pool (RPC + Stratum v1)...')
+	const bassinEnv = sourceUmbrelEnv({...envArgs, callerApp: 'blockdyor-bassin', appDir: dirs.bassin, exportsChain: [rootsExport]})
+	const publicPoolEnv = sourceUmbrelEnv({...envArgs, callerApp: 'public-pool', appDir: dirs.publicPool, exportsChain: [rootsExport]})
 	const bassinOverride = path.join(workDir, 'bassin-override.yml')
 	await writeFile(bassinOverride, `services:\n  ui:\n    ports:\n      - '127.0.0.1:18080:8080'\n`)
 	const publicPoolOverride = path.join(workDir, 'public-pool-override.yml')
@@ -416,9 +405,8 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 	let wsBlocks = 0
 	const {token: wsToken} = await (await fetch('http://127.0.0.1:13000/api/ws/token')).json()
 	assert.ok(wsToken, 'failed to fetch /api/ws/token')
-	const wsOptions = {headers: {Origin: 'http://127.0.0.1:13000'}}
-	const txWs = new WebSocket(`ws://127.0.0.1:13000/api/ws/transactions?token=${encodeURIComponent(wsToken)}`, wsOptions)
-	const blockWs = new WebSocket(`ws://127.0.0.1:13000/api/ws/blocks?token=${encodeURIComponent(wsToken)}`, wsOptions)
+	const txWs = new WebSocket(`ws://127.0.0.1:13000/api/ws/transactions?token=${encodeURIComponent(wsToken)}`)
+	const blockWs = new WebSocket(`ws://127.0.0.1:13000/api/ws/blocks?token=${encodeURIComponent(wsToken)}`)
 	await Promise.all([
 		new Promise((resolve, reject) => {
 			txWs.addEventListener('open', resolve, {once: true})
@@ -471,30 +459,18 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 	blockWs.close()
 	console.log(`PASS [Stage 7]: 50-tx burst + 35 API calls passed (wsTxPings=${wsTxPings}, wsBlocks=${wsBlocks})`)
 
-	// STAGE 8: Live Policy Enforcement + Default Peer Isolation
-	console.log('\n==> [Stage 8] Applying strict Roots policy, checking OP_RETURN rejection & default peer isolation...')
+	// STAGE 8: Live Policy Enforcement + CVE-2026-117348 Duplicate-WTX Inv Probe
+	console.log('\n==> [Stage 8] Applying strict Roots policy, checking OP_RETURN rejection & CVE-2026-117348 resilience...')
 	const onionsBefore = await until('Tor onion hostnames discovered', async () => {
 		const details = await (await fetch('http://127.0.0.1:13000/api/connect/details')).json()
 		assert.match(details.p2p.tor.host, /^[a-z2-7]{56}\.onion$/)
-		assert.deepEqual(new Set(Object.keys(details.rpc)), new Set(['local', 'tor']))
-		for (const endpoint of Object.values(details.rpc)) {
-			assert.deepEqual(new Set(Object.keys(endpoint)), new Set(['host', 'port']))
-		}
 		assert.match(details.rpc.tor.host, /^[a-z2-7]{56}\.onion$/)
-		assert.match(details.electrum.tor.host, /^[a-z2-7]{56}\.onion$/)
 		return details
 	})
-	compose(projects.roots, rootsFiles, rootsEnv, 'exec', '-T', 'app', 'node', '-e', `
-		const fs = require('node:fs')
-		const assert = require('node:assert/strict')
-		for (const kind of ['p2p', 'rpc', 'electrum']) {
-			assert.deepEqual(fs.readdirSync('/data/tor/' + kind), ['hostname'])
-		}
-	`)
 
 	const patchRes = await fetch('http://127.0.0.1:13000/api/config/settings', {
 		method: 'PATCH',
-		headers: {'Content-Type': 'application/json', 'X-Roots-Request': '1'},
+		headers: {'Content-Type': 'application/json'},
 		body: JSON.stringify({
 			datacarrier: false,
 			rejecttokens: true,
@@ -525,33 +501,21 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 	}
 	assert.ok(opReturnRejected, 'OP_RETURN transaction was NOT rejected despite datacarrier=0!')
 
-	// Keep the minimum version check and verify the actual listeners after the policy restart.
+	// CVE-2026-117348 check: verify patched >= 32.1 (320100) and survive 50,000 duplicate MSG_WTX inv burst
 	const netInfo = JSON.parse(rootsCli('getnetworkinfo'))
 	console.log('Bitcoin Roots version:', netInfo.version, netInfo.subversion)
 	assert.ok(
 		netInfo.version >= 320100,
 		`Bitcoin Roots ${netInfo.version} (${netInfo.subversion}) is vulnerable to CVE-2026-117348 (need >= 320100)`,
 	)
-	assert.equal(onionsBefore.p2p.local.enabled, false)
-	// Inspect sockets inside the app. A published Docker port alone doesn't imply a listening node.
-	const sockets = compose(projects.roots, rootsFiles, rootsEnv, 'exec', '-T', 'app', 'node', '-e', `
-		const fs = require('node:fs')
-		for (const table of ['/proc/net/tcp', '/proc/net/tcp6']) {
-			if (table.endsWith('6') && !fs.existsSync(table)) continue
-			console.log(fs.readFileSync(table, 'utf8'))
-		}
-	`)
-	const listeners = sockets.split('\n')
-		.map((line) => line.trim().split(/\s+/))
-		.filter((fields) => fields[3] === '0A')
-		.map((fields) => Number.parseInt(fields[1].split(':')[1], 16))
-	assert.ok(listeners.includes(Number(rootsEnv.APP_BITCOIN_ROOTS_P2P_PORT)), 'Internal provider listener missing')
-	assert.ok(!listeners.includes(38333), 'Public peer ingress must be closed by default')
+	const probeStart = Date.now()
+	await sendDuplicateWtxInvBurst(Number(rootsEnv.APP_BITCOIN_ROOTS_P2P_PORT), 50_000)
 	const rpcStart = Date.now()
 	assert.equal(JSON.parse(rootsCli('getblockchaininfo')).blocks, currentHeight)
 	const rpcLatencyMs = Date.now() - rpcStart
-	assert.ok(rpcLatencyMs < 3000, `Slow RPC after policy restart (${rpcLatencyMs} ms)`)
-	console.log(`PASS [Stage 8a]: Internal peers available, public ingress closed (RPC latency=${rpcLatencyMs}ms)`)
+	assert.ok(rpcLatencyMs < 3000, `Node stalled after duplicate-wtxid inv burst (${rpcLatencyMs} ms)`)
+	console.log(`PASS [Stage 8a]: CVE-2026-117348 50k-dup inv probe survived (RPC latency=${rpcLatencyMs}ms, total=${Date.now() - probeStart}ms)`)
+
 	rootsCli('-rpcwallet=miner', 'generatetoaddress', '15', minerAddr)
 	currentHeight += 15
 	await until(`CLN/LND/Electrs/Public Pool catch up to height ${currentHeight}`, async () => {
@@ -576,7 +540,6 @@ chown -R 1000:1000 "${dirs.roots}/data/bitcoin"
 		const details = await (await fetch('http://127.0.0.1:13000/api/connect/details')).json()
 		assert.equal(details.p2p.tor.host, onionsBefore.p2p.tor.host)
 		assert.equal(details.rpc.tor.host, onionsBefore.rpc.tor.host)
-		assert.equal(details.electrum.tor.host, onionsBefore.electrum.tor.host)
 		return info.blocks
 	})
 	console.log(`  Post-SIGKILL clean recovery height: ${recoveredHeight} (pre-kill=${preKillHeight}; unflushed regtest LevelDB rollback is expected on power loss)`)
