@@ -147,10 +147,23 @@ export function compose(project, files, env, ...cmd) {
 	return run(DOCKER_BIN, args, {env: {...process.env, ...env}})
 }
 
-export async function fetchText(url) {
-	const res = await fetch(url)
-	if (!res.ok) throw new Error(`GET ${url} -> HTTP ${res.status}`)
-	return res.text()
+export async function fetchText(url, attempts = 5) {
+	let lastError
+	for (let i = 0; i < attempts; i++) {
+		let res
+		try {
+			res = await fetch(url, {signal: AbortSignal.timeout(15_000)})
+		} catch (err) {
+			lastError = err
+			if (i + 1 < attempts) await delay(1000 * 2 ** i)
+			continue
+		}
+		if (res.ok) return res.text()
+		lastError = new Error(`GET ${url} -> HTTP ${res.status}`)
+		if (res.status !== 429 && res.status < 500) throw lastError
+		if (i + 1 < attempts) await delay(1000 * 2 ** i)
+	}
+	throw lastError
 }
 
 export function lndRest(method, endpoint, {port = 18081, ca, macaroonHex, body} = {}) {
