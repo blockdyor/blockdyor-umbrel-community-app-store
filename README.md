@@ -74,7 +74,7 @@ Choose **Bitcoin Roots** in the other app’s **Connections** or **Dependencies*
 | DATUM Gateway | Select Roots for RPC. To notify DATUM immediately when blocks arrive, enable **DATUM Block Notifications** in **Settings → Interfaces**. |
 | Bassin | Use RPC and ZMQ for standard mining. Enable **IPC Mining Interface** under **Settings → Interfaces** for clients that require IPC. |
 | Wallets (Sparrow, Blockstream) | On an unpruned node, enable **Built-in Electrum Server** under **Settings → Interfaces**. Wait for indexing, then connect to `umbrel.local:50003` (or your Tailscale IP with `:50003`, SSL off) or the Tor `.onion:50001` address in **Connect → Electrum**. See the [wallet setup guide](https://github.com/blockdyor/umbrel-bitcoin-roots#wallets). |
-| Decentralized exchanges (Bisq, Peach) | For **Bisq**, enable **Peer Bloom Filters** under **Settings → Peers**, disable Tor for the Bitcoin network, and set `umbrel.local:8333`. For **Peach**, use `umbrel.local:50003` (or Tailscale IP `:50003`) with SSL off. See the [DEX setup guide](https://github.com/blockdyor/umbrel-bitcoin-roots#decentralized-exchanges). |
+| P2P exchanges (Bisq, Peach) | For **Bisq** (decentralized, non-KYC), enable **Peer Bloom Filters** under **Settings → Peers**, disable Tor for the Bitcoin network, and set `umbrel.local:8333`. For **Peach** (centralized, non-KYC), use `umbrel.local:50003` (or Tailscale IP `:50003`) with SSL off. See the [P2P exchange setup guide](https://github.com/blockdyor/umbrel-bitcoin-roots#p2p-exchanges). |
 
 <details>
 <summary><strong>Node settings, storage and package files</strong></summary>
